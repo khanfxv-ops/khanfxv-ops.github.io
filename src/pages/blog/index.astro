@@ -1,0 +1,58 @@
+---
+import Layout from '../../layouts/Layout.astro';
+import SiteFooter from '../../components/SiteFooter.astro';
+import SiteHeader from '../../components/SiteHeader.astro';
+
+const posts = [
+	{ title: 'Por qué un descuento del 20 % + 10 % no equivale al 30 %', slug: 'why-20-plus-10-is-not-30-percent-off', category: 'Cálculo de descuentos', description: 'Aprende cómo se aplican los descuentos sucesivos, por qué los porcentajes no se suman y cómo calcular el ahorro real.' },
+	{ title: 'Cómo encontrar el precio original antes del descuento', slug: 'find-original-price-before-discount', category: 'Compras inteligentes', description: 'Calcula el precio anterior a partir del precio rebajado y revisa el historial para evaluar ofertas de temporada.' },
+	{ title: 'Fórmulas de descuento en Excel y Hojas de cálculo de Google', slug: 'discount-formula-excel-google-sheets', category: 'Hojas de cálculo', description: 'Fórmulas listas para calcular el precio rebajado, el ahorro, el precio original, descuentos acumulados y porcentajes efectivos.' },
+	{ title: '¿Primero el descuento o el impuesto? IVA e impuestos sobre ventas', slug: 'discount-first-or-tax-first-vat-sales-tax', category: 'Impuestos y compras', description: 'Comprueba cómo se combinan los descuentos y los impuestos y por qué las reglas locales del IVA pueden cambiar el recibo.' },
+	{ title: 'Oferta 3x2 frente al 50 % en el segundo producto', slug: '3-for-2-vs-50-percent-off-second-item', category: 'Compras inteligentes', description: 'Compara ofertas de supermercado según el precio por unidad, el total de la cesta y los productos que realmente necesitas.' },
+	{ title: 'Cómo calcular descuentos mentalmente en cinco segundos', slug: 'calculate-discounts-mentally', category: 'Compras inteligentes', description: 'Usa atajos con el 10 %, el 5 %, el 1 % y fracciones para estimar precios rebajados sin calculadora.' },
+	{ title: 'Cómo ofrecer descuentos sin perder margen de beneficio', slug: 'offer-discounts-without-losing-profit-margin', category: 'Para negocios', description: 'Define el descuento máximo a partir de los costes y el margen objetivo, y planifica promociones rentables.' },
+	{ title: 'Descuento por pago al contado o cuotas sin intereses', slug: 'cash-discount-vs-interest-free-installments', category: 'Decisiones de compra', description: 'Compara el coste de pagar hoy con el total, las comisiones, los plazos y los riesgos de financiar una compra.' },
+	{ title: 'Cómo calcular el porcentaje de descuento entre dos precios', slug: 'percentage-discount-between-two-prices', category: 'Cálculo de descuentos', description: 'Calcula el porcentaje de rebaja a partir del precio original y el precio de oferta con fórmula y ejemplos.' },
+	{ title: 'Cómo calcular las deducciones de nómina y el sueldo neto', slug: 'calculate-payroll-deductions-net-pay', category: 'Salarios y nóminas', description: 'Entiende el salario bruto, las deducciones de nómina y el sueldo neto, y revisa tu recibo de salarios paso a paso.' },
+	{ title: 'Errores frecuentes al aplicar descuentos en facturas y recibos', slug: 'discount-mistakes-invoices-receipts', category: 'Para negocios', description: 'Evita errores con la base del descuento, las promociones acumuladas, los impuestos, las cantidades y los redondeos.' },
+	{ title: 'Cómo calcular descuentos por volumen y al por mayor', slug: 'wholesale-volume-discounts', category: 'Para negocios', description: 'Diseña tramos de descuento por volumen teniendo en cuenta el coste unitario, el pedido y el margen mínimo.' },
+	{ title: 'Qué descuento compensa una subida de precio', slug: 'discount-to-offset-price-increase', category: 'Cálculo de descuentos', description: 'Calcula la rebaja necesaria para que un precio que ha subido vuelva a su importe anterior.' },
+	{ title: 'Mejores temporadas para encontrar descuentos', slug: 'best-shopping-seasons-for-discounts', category: 'Compras inteligentes', description: 'Planifica tus compras de temporada comparando el historial de precios, los ciclos de producto y el coste final.' },
+	{ title: 'Cómo calcular el valor real de puntos, cupones y cashback', slug: 'loyalty-points-coupons-cashback-real-discount', category: 'Compras inteligentes', description: 'Convierte recompensas en un porcentaje de descuento real tras considerar límites, gasto mínimo, comisiones y plazos.' },
+];
+---
+
+<Layout
+	title="Blog de descuentos: guías de precios y ahorro"
+	description="Guías prácticas sobre descuentos dobles, precios de oferta, impuestos, hojas de cálculo, promociones, nóminas y precios para negocios."
+	canonicalPath="/blog/"
+>
+	<div class="min-h-screen bg-canvas">
+		<SiteHeader />
+
+		<main>
+			<section class="border-b border-hairline bg-white">
+				<div class="mx-auto max-w-6xl px-4 py-14 sm:px-6 sm:py-20 lg:px-8">
+					<h1 class="max-w-3xl text-4xl font-semibold leading-tight tracking-[-0.055em] text-ink sm:text-5xl">Guías prácticas sobre precios, descuentos y compras inteligentes</h1>
+					<p class="mt-5 max-w-2xl text-base leading-7 text-body sm:text-lg sm:leading-8">Explicaciones paso a paso sobre descuentos, IVA e impuestos sobre ventas, hojas de cálculo, promociones, nóminas y precios para negocios. Cada guía incluye ejemplos y enlaces a herramientas útiles.</p>
+				</div>
+			</section>
+
+			<section class="mx-auto max-w-6xl px-4 py-12 sm:px-6 sm:py-16 lg:px-8">
+				<h2 class="sr-only">Todas las guías sobre descuentos y precios</h2>
+				<div class="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
+					{posts.map((post) => (
+						<article class="flex h-full flex-col rounded-lg border border-hairline bg-white p-5 transition hover:border-mute sm:p-6">
+							<p class="text-xs font-medium text-mute">{post.category}</p>
+							<h3 class="mt-4 text-lg font-semibold leading-snug tracking-[-0.035em] text-ink"><a class="hover:text-link-deep" href={`/blog/${post.slug}/`}>{post.title}</a></h3>
+							<p class="mt-3 flex-1 text-sm leading-6 text-body">{post.description}</p>
+							<a class="mt-4 inline-flex min-h-10 items-center gap-2 text-sm font-medium text-link-deep hover:text-ink" href={`/blog/${post.slug}/`}>Leer la guía <span aria-hidden="true">&rarr;</span></a>
+						</article>
+					))}
+				</div>
+			</section>
+		</main>
+
+		<SiteFooter />
+	</div>
+</Layout>

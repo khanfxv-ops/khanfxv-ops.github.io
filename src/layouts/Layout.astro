@@ -1,23 +1,92 @@
+---
+import '../styles/global.css';
+import CookieConsent from '../components/CookieConsent.astro';
+import { getLangFromUrl, getLocaleUrl } from '../i18n/utils';
+
+const gaMeasurementId = import.meta.env.PUBLIC_GA_MEASUREMENT_ID ?? '';
+
+interface Props {
+	title?: string;
+	description?: string;
+	canonicalPath?: string | null;
+	schema?: Record<string, unknown>;
+	robots?: string;
+	ogType?: 'website' | 'article';
+	articlePublishedTime?: string;
+}
+
+const {
+	title = 'Calculadora de descuentos: precio, impuestos y ahorro',
+	description = 'Calcula precios rebajados, precios originales, impuestos estimados y ahorros. Comprueba descuentos porcentuales, dobles y triples.',
+	canonicalPath = '/',
+	schema,
+	robots,
+	ogType = 'website',
+	articlePublishedTime,
+} = Astro.props;
+
+const siteUrl = Astro.site?.toString() ?? 'https://calculadoradedescuentos.com/';
+const canonicalUrl = canonicalPath ? new URL(canonicalPath, siteUrl).href : undefined;
+const lang = getLangFromUrl(Astro.url);
+const siteName = lang === 'en' ? 'Discount Calculator' : 'Calculadora de descuentos';
+const shareImage = lang === 'en'
+	? 'https://calculadoradedescuentos.com/og-discount-calculator-en.png'
+	: 'https://calculadoradedescuentos.com/og-discount-calculator.png';
+const shareImageAlt = lang === 'en'
+	? 'Discount Calculator preview showing an original price of $120, a 25% discount, and a $90 sale price.'
+	: 'Vista previa de la calculadora: precio original de 120 $, descuento del 25 % y precio final de 90 $.';
+const spanishAlternate = new URL(getLocaleUrl(Astro.url, 'es'), siteUrl).href;
+const englishAlternate = new URL(getLocaleUrl(Astro.url, 'en'), siteUrl).href;
+---
+
 <!doctype html>
-<html lang="en">
+<html lang={lang}>
 	<head>
 		<meta charset="utf-8" />
-		<meta name="viewport" content="width=device-width" />
-		<link rel="icon" type="image/svg+xml" href="/favicon.svg" />
-		<link rel="icon" href="/favicon.ico" />
+		<meta name="viewport" content="width=device-width, initial-scale=1" />
+		<script is:inline>
+			try {
+				const savedTheme = localStorage.getItem('discount-calculator-theme');
+				const followsSystem = savedTheme === null;
+				const isDark = savedTheme === 'dark' || (followsSystem && window.matchMedia('(prefers-color-scheme: dark)').matches);
+				document.documentElement.classList.toggle('dark', isDark);
+			} catch {
+				document.documentElement.classList.toggle('dark', window.matchMedia('(prefers-color-scheme: dark)').matches);
+			}
+		</script>
 		<meta name="generator" content={Astro.generator} />
-		<title>Astro Basics</title>
+		<meta name="description" content={description} />
+		<meta name="theme-color" content="#ffffff" />
+		{canonicalUrl && <link rel="canonical" href={canonicalUrl} />}
+		{!robots?.includes('noindex') && <link rel="alternate" hreflang="es" href={spanishAlternate} />}
+		{!robots?.includes('noindex') && <link rel="alternate" hreflang="en" href={englishAlternate} />}
+		{!robots?.includes('noindex') && <link rel="alternate" hreflang="x-default" href={spanishAlternate} />}
+		{robots && <meta name="robots" content={robots} />}
+		<link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+		<meta property="og:type" content={ogType} />
+		<meta property="og:site_name" content={siteName} />
+		<meta property="og:locale" content={lang === 'en' ? 'en_US' : 'es_ES'} />
+		<meta property="og:locale:alternate" content={lang === 'en' ? 'es_ES' : 'en_US'} />
+		<meta property="og:title" content={title} />
+		<meta property="og:description" content={description} />
+		{canonicalUrl && <meta property="og:url" content={canonicalUrl} />}
+		{articlePublishedTime && <meta property="article:published_time" content={articlePublishedTime} />}
+		<meta property="og:image" content={shareImage} />
+		<meta property="og:image:secure_url" content={shareImage} />
+		<meta property="og:image:type" content="image/png" />
+		<meta property="og:image:width" content="1200" />
+		<meta property="og:image:height" content="630" />
+		<meta property="og:image:alt" content={shareImageAlt} />
+		<meta name="twitter:card" content="summary_large_image" />
+		<meta name="twitter:title" content={title} />
+		<meta name="twitter:description" content={description} />
+		<meta name="twitter:image" content={shareImage} />
+		<meta name="twitter:image:alt" content={shareImageAlt} />
+		{schema && <script type="application/ld+json" set:html={JSON.stringify(schema)}></script>}
+		<title>{title}</title>
 	</head>
 	<body>
 		<slot />
+		<CookieConsent gaMeasurementId={gaMeasurementId} />
 	</body>
 </html>
-
-<style>
-	html,
-	body {
-		margin: 0;
-		width: 100%;
-		height: 100%;
-	}
-</style>

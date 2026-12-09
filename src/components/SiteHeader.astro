@@ -1,0 +1,88 @@
+---
+import { getLangFromUrl, getLocaleUrl } from '../i18n/utils';
+
+interface Props {
+	languageSwitchFallback?: boolean;
+}
+
+const { languageSwitchFallback = false } = Astro.props;
+
+const lang = getLangFromUrl(Astro.url);
+const copy = lang === 'en'
+	? { home: 'Home — Discount Calculator', brand: 'Discount Calculator', brandShort: 'Discounts', tools: 'Tools', blog: 'Guides', formulas: 'Formulas', faq: 'FAQs', language: 'Language', dark: 'Switch to dark mode', quickNav: 'Quick navigation' }
+	: { home: 'Inicio - Calculadora de descuentos', brand: 'Calculadora de descuentos', brandShort: 'Calculadora', tools: 'Herramientas', blog: 'Guías', formulas: 'Fórmulas', faq: 'Preguntas frecuentes', language: 'Idioma', dark: 'Cambiar al modo oscuro', quickNav: 'Navegación rápida' };
+const homeUrl = lang === 'en' ? '/en/' : '/';
+const toolsUrl = lang === 'en' ? '/en/tools/' : '/tools/';
+const blogUrl = lang === 'en' ? '/en/blog/' : '/blog/';
+const formulaUrl = lang === 'en' ? '/en/#formulas' : '/#formulas';
+const faqUrl = lang === 'en' ? '/en/#faq' : '/#faq';
+const spanishUrl = languageSwitchFallback ? '/' : getLocaleUrl(Astro.url, 'es');
+const englishUrl = languageSwitchFallback ? '/en/' : getLocaleUrl(Astro.url, 'en');
+---
+
+<header class="sticky top-0 z-40 border-b border-hairline bg-canvas/95 backdrop-blur">
+	<div class="mx-auto flex min-h-16 max-w-6xl items-center justify-between gap-3 px-4 sm:px-6 lg:px-8">
+		<a href={homeUrl} class="inline-flex min-h-11 min-w-0 shrink items-center gap-2.5 rounded-md text-ink focus-visible:outline-link" aria-label={copy.home}>
+			<img src="/favicon.svg" alt="" class="h-8 w-8 shrink-0 rounded-md" aria-hidden="true" />
+			<span class="truncate text-sm font-semibold tracking-[-0.025em] sm:text-base">
+				<span class="max-[400px]:hidden">{copy.brand}</span>
+				<span class="hidden max-[400px]:inline">{copy.brandShort}</span>
+			</span>
+		</a>
+		<nav aria-label={lang === 'en' ? 'Main navigation' : 'Navegación principal'} class="hidden items-center gap-1 sm:flex">
+			<a href={toolsUrl} class="rounded-full px-3 py-2.5 text-sm font-medium text-body transition hover:bg-hairline-soft hover:text-ink">{copy.tools}</a>
+			<a href={blogUrl} class="rounded-full px-3 py-2.5 text-sm font-medium text-body transition hover:bg-hairline-soft hover:text-ink">{copy.blog}</a>
+			<a href={formulaUrl} class="rounded-full px-3 py-2.5 text-sm font-medium text-body transition hover:bg-hairline-soft hover:text-ink">{copy.formulas}</a>
+			<a href={faqUrl} class="rounded-full px-3 py-2.5 text-sm font-medium text-body transition hover:bg-hairline-soft hover:text-ink">{copy.faq}</a>
+		</nav>
+		<div class="flex shrink-0 items-center gap-2">
+			<nav aria-label={copy.language} class="inline-flex items-center gap-1 text-xs font-semibold text-body">
+				<a href={spanishUrl} lang="es" aria-label="Español" aria-current={lang === 'es' ? 'page' : undefined} class:list={["inline-flex min-h-10 items-center rounded px-2 hover:text-ink", { "text-ink": lang === 'es' }]} title="Español">ES</a>
+				<span aria-hidden="true">/</span>
+				<a href={englishUrl} lang="en" aria-label="English" aria-current={lang === 'en' ? 'page' : undefined} class:list={["inline-flex min-h-10 items-center rounded px-2 hover:text-ink", { "text-ink": lang === 'en' }]} title="English">EN</a>
+			</nav>
+			<button type="button" data-theme-toggle aria-pressed="false" aria-label={copy.dark} title={copy.dark} class="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-md border border-hairline bg-elevated text-ink transition hover:bg-hairline-soft focus-visible:outline-link">
+				<svg data-theme-icon="moon" class="h-5 w-5" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M20.4 15.3A8.4 8.4 0 0 1 8.7 3.6 8.5 8.5 0 1 0 20.4 15.3Z" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>
+				<svg data-theme-icon="sun" class="hidden h-5 w-5" viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="12" cy="12" r="4" stroke="currentColor" stroke-width="1.7"/><path d="M12 2v2m0 16v2M4.93 4.93l1.42 1.42m11.3 11.3 1.42 1.42M2 12h2m16 0h2M4.93 19.07l1.42-1.42m11.3-11.3 1.42-1.42" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg>
+			</button>
+		</div>
+	</div>
+	<nav aria-label={copy.quickNav} class="border-t border-hairline sm:hidden">
+		<div class="mx-auto flex max-w-6xl items-center gap-5 overflow-x-auto px-4 py-2 text-xs font-medium text-body sm:px-6">
+			<a class="inline-flex min-h-11 shrink-0 items-center whitespace-nowrap hover:text-ink" href={toolsUrl}>{copy.tools}</a>
+			<a class="inline-flex min-h-11 shrink-0 items-center whitespace-nowrap hover:text-ink" href={blogUrl}>{copy.blog}</a>
+			<a class="inline-flex min-h-11 shrink-0 items-center whitespace-nowrap hover:text-ink" href={formulaUrl}>{copy.formulas}</a>
+			<a class="inline-flex min-h-11 shrink-0 items-center whitespace-nowrap hover:text-ink" href={faqUrl}>{copy.faq}</a>
+		</div>
+	</nav>
+</header>
+
+<script>
+	const themeButtons = document.querySelectorAll<HTMLButtonElement>('[data-theme-toggle]');
+	const syncThemeButton = (button: HTMLButtonElement, isDark: boolean): void => {
+		const isEnglish = document.documentElement.lang === 'en';
+		const label = isDark
+			? (isEnglish ? 'Switch to light mode' : 'Cambiar al modo claro')
+			: (isEnglish ? 'Switch to dark mode' : 'Cambiar al modo oscuro');
+		button.setAttribute('aria-pressed', String(isDark));
+		button.setAttribute('aria-label', label);
+		button.title = label;
+		document.querySelector<HTMLMetaElement>('meta[name="theme-color"]')?.setAttribute('content', isDark ? '#111111' : '#ffffff');
+		button.querySelector<SVGElement>('[data-theme-icon="moon"]')?.classList.toggle('hidden', isDark);
+		button.querySelector<SVGElement>('[data-theme-icon="sun"]')?.classList.toggle('hidden', !isDark);
+	};
+
+	for (const button of themeButtons) {
+		const root = document.documentElement;
+		syncThemeButton(button, root.classList.contains('dark'));
+		button.addEventListener('click', () => {
+			const isDark = root.classList.toggle('dark');
+			try {
+				localStorage.setItem('discount-calculator-theme', isDark ? 'dark' : 'light');
+			} catch {
+				// El tema seleccionado se mantiene aunque el almacenamiento no esté disponible.
+			}
+			syncThemeButton(button, isDark);
+		});
+	}
+</script>

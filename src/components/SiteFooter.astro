@@ -1,0 +1,35 @@
+---
+import { getLangFromUrl } from '../i18n/utils';
+
+const year = new Date().getFullYear();
+const lang = getLangFromUrl(Astro.url);
+const prefix = lang === 'en' ? '/en' : '';
+const links = lang === 'en'
+	? [
+		{ label: 'About us', href: `${prefix}/about-us/` },
+		{ label: 'Contact', href: `${prefix}/contact-us/` },
+		{ label: 'Privacy policy', href: `${prefix}/privacy-policy/` },
+		{ label: 'Cookie policy', href: `${prefix}/cookie-policy/` },
+		{ label: 'Terms and conditions', href: `${prefix}/terms-and-conditions/` },
+		{ label: 'Disclaimer', href: `${prefix}/disclaimer/` },
+		{ label: 'Copyright policy', href: `${prefix}/copyright-policy/` },
+	]
+	: [
+		{ label: 'Sobre nosotros', href: '/about-us/' },
+		{ label: 'Contacto', href: '/contact-us/' },
+		{ label: 'Política de privacidad', href: '/privacy-policy/' },
+		{ label: 'Política de cookies', href: '/cookie-policy/' },
+		{ label: 'Términos y condiciones', href: '/terms-and-conditions/' },
+		{ label: 'Aviso legal', href: '/disclaimer/' },
+		{ label: 'Política de derechos de autor', href: '/copyright-policy/' },
+	];
+---
+
+<footer class="border-t border-hairline bg-canvas">
+	<div class="mx-auto flex max-w-6xl flex-col gap-5 px-4 py-8 text-xs text-mute sm:px-6 lg:px-8">
+		<nav aria-label={lang === 'en' ? 'Policies and contact information' : 'Políticas e información de contacto'} class="flex flex-wrap gap-x-5 gap-y-2 border-t border-hairline pt-4">
+			{links.map(({ label, href }) => <a class="inline-flex min-h-10 items-center hover:text-ink" href={href}>{label}</a>)}
+		</nav>
+		<p>{lang === 'en' ? `© ${year}. All rights reserved.` : `© ${year}. Todos los derechos reservados.`}</p>
+	</div>
+</footer>

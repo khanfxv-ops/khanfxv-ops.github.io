@@ -1,0 +1,60 @@
+---
+import SiteHeader from '../../../components/SiteHeader.astro';
+import SiteFooter from '../../../components/SiteFooter.astro';
+import Layout from '../../../layouts/Layout.astro';
+
+const posts = [
+	{ title: 'Why a 20% + 10% Discount Is Not 30% Off (And How to Calculate Double Discounts Properly)', slug: 'why-20-plus-10-is-not-30-percent-off', category: 'Discount math', description: 'Learn how successive discounts apply to different price bases, calculate the real combined saving, and check whether store offers can be stacked.' },
+	{ title: 'How to Find the Original Price Before a Discount (Spot Fake Black Friday Deals)', slug: 'find-original-price-before-discount', category: 'Smart shopping', description: 'Work backward from a sale price, verify the advertised discount, and use price history and receipts when comparing seasonal deals.' },
+	{ title: 'How to Calculate Discounts in Excel and Google Sheets (With Ready-to-Use Formulas)', slug: 'discount-formula-excel-google-sheets', category: 'Spreadsheets', description: 'Use spreadsheet formulas for sale prices, savings, original prices, stacked discounts, and percentage changes.' },
+	{ title: 'Discount First or Tax First? How Final Checkout Prices Are Calculated', slug: 'discount-first-or-tax-first-vat-sales-tax', category: 'Tax and shopping', description: 'See how a discount and sales tax or VAT can affect a checkout total, and why local rules and invoice details matter.' },
+	{ title: '3-for-2 vs. 50% Off the Second Item: Which Deal Saves More?', slug: '3-for-2-vs-50-percent-off-second-item', category: 'Smart shopping', description: 'Compare multibuy promotions by basket size, price per item, and the products you actually plan to buy.' },
+	{ title: 'How to Calculate Discounts Mentally in 5 Seconds While Shopping', slug: 'calculate-discounts-mentally', category: 'Smart shopping', description: 'Use 10%, 5%, 1%, and fraction shortcuts to estimate sale prices without opening a calculator.' },
+	{ title: 'How to Offer Discounts Without Losing Your Profit Margin', slug: 'offer-discounts-without-losing-profit-margin', category: 'For businesses', description: 'Set a minimum sale price, include variable costs, and plan promotions around a sustainable margin.' },
+	{ title: 'Cash Discount vs. Interest-Free Installments: Which Is Better?', slug: 'cash-discount-vs-interest-free-installments', category: 'Buying decisions', description: 'Compare an upfront discount with installment plans by looking at the full price, fees, timing, and payment risk.' },
+	{ title: 'How to Calculate Percentage Discounts Between Two Prices', slug: 'percentage-discount-between-two-prices', category: 'Discount math', description: 'Calculate the discount rate from an original price and sale price with a clear formula and worked examples.' },
+	{ title: 'How to Calculate Payroll Deductions and Know Your Net Pay', slug: 'calculate-payroll-deductions-net-pay', category: 'Pay and payroll', description: 'Understand gross pay, payroll deductions, and take-home pay, then review a payslip step by step.' },
+	{ title: 'Common Mistakes Stores Make When Applying Discounts to Invoices', slug: 'discount-mistakes-invoices-receipts', category: 'For businesses', description: 'Avoid errors with discount bases, stacked offers, tax, quantities, and rounding on invoices and receipts.' },
+	{ title: 'How to Calculate Wholesale and Volume Discounts for Bulk Orders', slug: 'wholesale-volume-discounts', category: 'For businesses', description: 'Build quantity price tiers while accounting for unit cost, order size, fulfillment, and minimum margin.' },
+	{ title: 'How Much Discount Do You Need to Recover After a Price Increase?', slug: 'discount-to-offset-price-increase', category: 'Discount math', description: 'Find the reduction needed to bring a higher price back to its earlier amount, using the correct percentage base.' },
+	{ title: 'Best Shopping Seasons to Get Maximum Discounts', slug: 'best-shopping-seasons-for-discounts', category: 'Smart shopping', description: 'Plan seasonal purchases using price history, product cycles, return policies, and final checkout costs.' },
+	{ title: 'How to Calculate Loyalty Points, Coupons, and Cashback as a Real Discount', slug: 'loyalty-points-coupons-cashback-real-discount', category: 'Smart shopping', description: 'Turn rewards into a useful percentage after accounting for limits, minimum spend, fees, and redemption timing.' },
+];
+
+const schema = {
+	'@context': 'https://schema.org',
+	'@type': 'CollectionPage',
+	'name': 'Discount Calculator Guides',
+	'description': 'Practical guides to discount math, sale prices, tax, spreadsheets, shopping offers, payroll, and business pricing.',
+	'url': 'https://calculadoradedescuentos.com/en/blog/',
+	'inLanguage': 'en',
+};
+---
+
+<Layout title="Discount Calculator Guides: Prices, Offers, and Savings" description="Practical guides to stacked discounts, sale prices, tax, spreadsheets, shopping offers, payroll, and business pricing." canonicalPath="/en/blog/" schema={schema}>
+	<div class="min-h-screen bg-canvas">
+		<SiteHeader />
+		<main>
+			<section class="border-b border-hairline bg-white">
+				<div class="mx-auto max-w-6xl px-4 py-14 sm:px-6 sm:py-20 lg:px-8">
+					<h1 class="max-w-3xl text-4xl font-semibold leading-tight tracking-[-0.055em] text-ink sm:text-5xl">Practical guides to prices, discounts, and smarter shopping</h1>
+					<p class="mt-5 max-w-2xl text-base leading-7 text-body sm:text-lg sm:leading-8">Step-by-step explanations of discounts, VAT and sales tax, spreadsheets, promotions, payroll, and business pricing. Each guide uses examples and links to useful tools.</p>
+				</div>
+			</section>
+			<section class="mx-auto max-w-6xl px-4 py-12 sm:px-6 sm:py-16 lg:px-8">
+				<h2 class="sr-only">All discount and pricing guides</h2>
+				<div class="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
+					{posts.map((post) => (
+						<article class="flex h-full flex-col rounded-lg border border-hairline bg-white p-5 transition hover:border-mute sm:p-6">
+							<p class="text-xs font-medium text-mute">{post.category}</p>
+							<h3 class="mt-4 text-lg font-semibold leading-snug tracking-[-0.035em] text-ink"><a class="hover:text-link-deep" href={`/en/blog/${post.slug}/`}>{post.title}</a></h3>
+							<p class="mt-3 flex-1 text-sm leading-6 text-body">{post.description}</p>
+							<a class="mt-5 inline-flex min-h-10 items-center gap-2 text-sm font-medium text-link-deep hover:text-ink" href={`/en/blog/${post.slug}/`}>Read the guide <span aria-hidden="true">&rarr;</span></a>
+						</article>
+					))}
+				</div>
+			</section>
+		</main>
+		<SiteFooter />
+	</div>
+</Layout>

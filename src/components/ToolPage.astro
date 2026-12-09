@@ -1,0 +1,119 @@
+---
+import SiteHeader from './SiteHeader.astro';
+import SiteFooter from './SiteFooter.astro';
+import ToolCalculator from './ToolCalculator.astro';
+import { tools, type ToolDefinition } from '../data/tools';
+import { toolArticles } from '../data/toolArticles';
+import { toolsEn } from '../data/tools.en';
+import { toolArticlesEn } from '../data/toolArticles.en';
+import { getLangFromUrl } from '../i18n/utils';
+import Layout from '../layouts/Layout.astro';
+
+interface Props {
+	tool: ToolDefinition;
+	lang?: 'es' | 'en';
+}
+
+const { tool } = Astro.props;
+const lang = Astro.props.lang ?? getLangFromUrl(Astro.url);
+const english = lang === 'en';
+const siteName = english ? 'Discount Calculator' : 'Calculadora de descuentos';
+const copy = english
+	? { home: 'Home', tools: 'Tools', howTo: 'How to use this calculator', howToBody: 'Start with the amount, rate, or quantities shown above. Enter the values from the offer or price label and choose the currency for the results. Press “Calculate” to see the estimate. For product comparisons, use the same currency and measurement; changing the displayed currency does not convert exchange rates.', formula: 'Formula', resultMeaning: 'What the result means', resultBody: 'The result is an estimate based on the values you enter. It does not account for store exclusions, local tax treatment, reward terms, or extra charges unless you include them. Read the offer conditions and check your receipt to confirm the amount charged.', relatedReading: 'Related reading:', relatedTools: 'Related calculators', viewAll: 'View all tools', calculator: 'calculator' }
+	: { home: 'Inicio', tools: 'Herramientas', howTo: 'Cómo usar esta calculadora', howToBody: 'Empieza con el importe, el porcentaje o las cantidades que aparecen arriba. Introduce los datos de la oferta o de la etiqueta y elige la moneda en la que quieres ver los importes. Pulsa «Calcular» para obtener el resultado. Para comparar productos, usa la misma moneda y unidad; cambiar la moneda mostrada no convierte divisas.', formula: 'Fórmula', resultMeaning: 'Qué significa el resultado', resultBody: 'El resultado es una estimación basada en los datos que introduces. No contempla exclusiones de la tienda, el tratamiento fiscal local, las condiciones de una recompensa ni cargos adicionales, salvo que los incluyas. Lee las condiciones de la oferta y revisa el recibo para confirmar el importe cobrado.', relatedReading: 'Lectura relacionada:', relatedTools: 'Calculadoras relacionadas', viewAll: 'Ver todas las herramientas', calculator: 'calculadora' };
+const article = (english ? toolArticlesEn : toolArticles)[tool.kind];
+const currentTools = english ? toolsEn : tools;
+const canonicalPath = `${english ? '/en' : ''}/tools/${tool.slug}/`;
+const siteUrl = Astro.site?.toString() ?? 'https://calculadoradedescuentos.com/';
+const canonicalUrl = new URL(canonicalPath, siteUrl).href;
+const related = currentTools.filter((item) => item.slug !== tool.slug).slice(0, 3);
+const schema = {
+	'@context': 'https://schema.org',
+	'@graph': [
+		{
+			'@type': 'WebApplication',
+			name: tool.title,
+			url: canonicalUrl,
+			description: tool.description,
+			applicationCategory: 'UtilitiesApplication',
+			operatingSystem: 'Any',
+			inLanguage: lang,
+			isAccessibleForFree: true,
+		},
+		{
+			'@type': 'BreadcrumbList',
+			itemListElement: [
+				{ '@type': 'ListItem', position: 1, name: copy.home, item: new URL(english ? 'en/' : '/', siteUrl).href },
+				{ '@type': 'ListItem', position: 2, name: copy.tools, item: new URL(english ? 'en/tools/' : 'tools/', siteUrl).href },
+				{ '@type': 'ListItem', position: 3, name: tool.title, item: canonicalUrl },
+			],
+		},
+	],
+};
+---
+
+<Layout title={`${tool.seoTitle} | ${siteName}`} description={tool.description} canonicalPath={canonicalPath} schema={schema}>
+	<div class="min-h-screen bg-canvas">
+		<SiteHeader />
+		<main>
+			<section class="border-b border-hairline bg-white">
+				<div class="mx-auto max-w-6xl px-4 py-8 sm:px-6 sm:py-12 lg:px-8">
+					<nav aria-label={english ? 'Breadcrumb' : 'Ruta de navegación'} class="text-xs text-mute sm:text-sm">
+						<a class="hover:text-link" href={english ? '/en/' : '/'}>{copy.home}</a><span class="px-2" aria-hidden="true">/</span>
+						<a class="hover:text-link" href={english ? '/en/tools/' : '/tools/'}>{copy.tools}</a><span class="px-2" aria-hidden="true">/</span>
+						<span aria-current="page" class="text-body">{tool.title}</span>
+					</nav>
+					<div class="mt-7 max-w-3xl sm:mt-9">
+						<h1 class="text-3xl font-semibold leading-tight tracking-[-0.055em] text-ink sm:text-5xl">{tool.title}</h1>
+						<p class="mt-4 text-base leading-7 text-body sm:text-lg sm:leading-8">{tool.intro}</p>
+					</div>
+					<div class="mt-8"><ToolCalculator kind={tool.kind} lang={lang} /></div>
+				</div>
+			</section>
+
+			<section class="mx-auto grid max-w-6xl gap-10 px-4 py-12 sm:px-6 sm:py-16 lg:grid-cols-[minmax(0,1fr)_18rem] lg:px-8">
+				<article class="max-w-3xl space-y-9 text-sm leading-7 text-body sm:text-base sm:leading-8">
+					<section>
+						<h2 class="text-2xl font-semibold tracking-[-0.04em] text-ink">{copy.howTo}</h2>
+						<p class="mt-3">{copy.howToBody}</p>
+					</section>
+					<section>
+						<h2 class="text-2xl font-semibold tracking-[-0.04em] text-ink">{copy.formula}</h2>
+						<p class="mt-3">{tool.formula}</p>
+						<p class="mt-3 rounded-md border border-hairline bg-white px-4 py-3 text-sm text-ink">{tool.example}</p>
+					</section>
+					<section class="border-t border-hairline pt-8">
+						<h2 class="text-2xl font-semibold tracking-[-0.04em] text-ink">{article.title}</h2>
+						<p class="mt-3">{article.intro}</p>
+						{article.sections.map((section) => (
+							<section class="mt-7">
+								<h3 class="text-xl font-semibold tracking-[-0.035em] text-ink">{section.heading}</h3>
+								{section.paragraphs.map((paragraph) => (
+									<p class="mt-3">
+										{paragraph.map((part) => typeof part === 'string' ? part : (
+											<a class="font-medium text-link-deep underline decoration-link-soft underline-offset-4 hover:text-ink" href={part.href} target={part.external ? '_blank' : undefined} rel={part.external ? 'noopener noreferrer' : undefined}>{part.text}</a>
+										))}
+									</p>
+								))}
+							</section>
+						))}
+					</section>
+					<section>
+						<h2 class="text-2xl font-semibold tracking-[-0.04em] text-ink">{copy.resultMeaning}</h2>
+						<p class="mt-3">{copy.resultBody}</p>
+					</section>
+					<p class="border-t border-hairline pt-5 text-sm">{copy.relatedReading} <a class="font-medium text-link-deep underline decoration-link-soft underline-offset-4 hover:text-ink" href={tool.guideUrl}>{tool.guide}</a>.</p>
+				</article>
+				<aside class="h-fit rounded-lg border border-hairline bg-white p-5 sm:p-6">
+					<h2 class="text-lg font-semibold tracking-[-0.035em] text-ink">{copy.relatedTools}</h2>
+					<ul class="mt-4 divide-y divide-hairline">
+						{related.map((item) => <li class="py-3 first:pt-0 last:pb-0"><a class="text-sm font-medium leading-6 text-body hover:text-link-deep" href={`${english ? '/en' : ''}/tools/${item.slug}/`}>{item.title}<span class="sr-only"> {copy.calculator}</span></a></li>)}
+					</ul>
+					<a href={english ? '/en/tools/' : '/tools/'} class="mt-5 inline-flex min-h-10 items-center text-sm font-medium text-link-deep hover:text-ink">{copy.viewAll} <span class="ml-2" aria-hidden="true">&rarr;</span></a>
+				</aside>
+			</section>
+		</main>
+
+		<SiteFooter />
+	</div>
+</Layout>

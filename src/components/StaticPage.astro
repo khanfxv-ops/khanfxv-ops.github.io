@@ -1,0 +1,106 @@
+---
+import Layout from '../layouts/Layout.astro';
+import SiteFooter from './SiteFooter.astro';
+import SiteHeader from './SiteHeader.astro';
+import { getLangFromUrl } from '../i18n/utils';
+
+interface Props {
+	title: string;
+	description: string;
+	canonicalPath: string;
+	intro: string;
+}
+
+const { title, description, canonicalPath, intro } = Astro.props;
+const lang = getLangFromUrl(Astro.url);
+const english = lang === 'en';
+const siteName = english ? 'Discount Calculator' : 'Calculadora de descuentos';
+const updated = english ? 'December 7, 2026' : '7 de diciembre de 2026';
+---
+
+<Layout title={`${title} | ${siteName}`} description={description} canonicalPath={canonicalPath}>
+	<div id="top" class="min-h-screen bg-canvas">
+		<SiteHeader />
+
+		<main class="mx-auto max-w-3xl px-4 pb-16 pt-8 sm:px-6 sm:pb-20 sm:pt-12 lg:px-8">
+			<nav aria-label={english ? 'Breadcrumb' : 'Ruta de navegación'} class="text-xs text-mute sm:text-sm">
+				<a href={english ? '/en/' : '/'} class="hover:text-link">{english ? 'Home' : 'Inicio'}</a>
+				<span class="px-2" aria-hidden="true">/</span>
+				<span aria-current="page" class="text-body">{title}</span>
+			</nav>
+
+			<div class="mt-8 border-b border-hairline pb-7 sm:mt-10 sm:pb-9">
+				<h1 class="text-3xl font-semibold leading-tight tracking-[-0.05em] text-ink sm:text-4xl">{title}</h1>
+				<p class="mt-4 max-w-2xl text-base leading-7 text-body">{intro}</p>
+				<p class="mt-4 text-xs text-mute">{english ? 'Last updated:' : 'Última actualización:'} {updated}</p>
+			</div>
+
+			<article class="policy-copy mt-8 sm:mt-10">
+				<slot />
+			</article>
+
+			<aside class="mt-12 flex flex-col gap-4 rounded-lg border border-hairline bg-white p-5 sm:flex-row sm:items-center sm:justify-between sm:p-6">
+				<div>
+					<h2 class="text-base font-semibold tracking-[-0.025em] text-ink">{english ? 'Want to check a price?' : '¿Quieres comprobar un precio?'}</h2>
+					<p class="mt-1 text-sm leading-6 text-body">{english ? 'Calculate the sale price and savings in seconds.' : 'Calcula el precio rebajado y el ahorro en unos segundos.'}</p>
+				</div>
+				<a href={english ? '/en/#calculator' : '/#calculator'} class="inline-flex min-h-10 shrink-0 items-center justify-center rounded-full bg-ink px-4 text-sm font-medium text-white transition hover:bg-body">{english ? 'Open calculator' : 'Abrir calculadora'}</a>
+			</aside>
+		</main>
+
+		<SiteFooter />
+	</div>
+</Layout>
+
+<style>
+	.policy-copy {
+		color: var(--color-body);
+		font-size: 0.9375rem;
+		line-height: 1.8;
+	}
+
+	.policy-copy :global(section + section) {
+		margin-top: 2rem;
+	}
+
+	.policy-copy :global(h2) {
+		margin-bottom: 0.65rem;
+		color: var(--color-ink);
+		font-size: 1.25rem;
+		font-weight: 600;
+		letter-spacing: -0.035em;
+		line-height: 1.4;
+	}
+
+	.policy-copy :global(h3) {
+		margin: 1.25rem 0 0.4rem;
+		color: var(--color-ink);
+		font-size: 1rem;
+		font-weight: 600;
+		line-height: 1.5;
+	}
+
+	.policy-copy :global(p + p) {
+		margin-top: 0.85rem;
+	}
+
+	.policy-copy :global(ul),
+	.policy-copy :global(ol) {
+		margin: 0.85rem 0 0 1.25rem;
+		padding-left: 0.5rem;
+	}
+
+	.policy-copy :global(li + li) {
+		margin-top: 0.4rem;
+	}
+
+	.policy-copy :global(a) {
+		color: var(--color-link-deep);
+		text-decoration: underline;
+		text-underline-offset: 3px;
+	}
+
+	.policy-copy :global(a:hover) {
+		color: var(--color-ink);
+	}
+</style>

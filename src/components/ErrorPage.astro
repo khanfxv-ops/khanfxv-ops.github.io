@@ -1,0 +1,45 @@
+---
+import Layout from '../layouts/Layout.astro';
+import SiteFooter from './SiteFooter.astro';
+import SiteHeader from './SiteHeader.astro';
+import { getLangFromUrl } from '../i18n/utils';
+
+interface Props {
+	code: '404' | '500';
+	title: string;
+	description: string;
+	message: string;
+}
+
+const { code, title, description, message } = Astro.props;
+const english = getLangFromUrl(Astro.url) === 'en';
+const siteName = english ? 'Discount Calculator' : 'Calculadora de descuentos';
+---
+
+<Layout
+	title={`${code} ${title} | ${siteName}`}
+	description={description}
+	canonicalPath={null}
+	robots="noindex, nofollow"
+>
+	<div id="top" class="flex min-h-screen flex-col bg-canvas">
+		<SiteHeader languageSwitchFallback />
+
+		<main class="flex flex-1 items-center px-4 py-16 sm:px-6 sm:py-20 lg:px-8">
+			<div class="mx-auto w-full max-w-3xl">
+				<div class="rounded-xl border border-hairline bg-white p-6 shadow-whisper sm:p-10">
+				<p class="text-sm font-medium text-mute">{english ? 'Error' : 'Error'} {code}</p>
+					<h1 class="mt-5 max-w-2xl text-4xl font-semibold leading-tight tracking-[-0.055em] text-ink sm:text-5xl">{title}</h1>
+					<p class="mt-4 max-w-xl text-base leading-7 text-body">{message}</p>
+					<div class="mt-8 flex flex-col gap-3 sm:flex-row">
+						<a href={english ? '/en/' : '/'} class="inline-flex min-h-11 items-center justify-center rounded-full bg-ink px-5 text-sm font-medium text-white transition hover:bg-body">{english ? 'Return to the calculator' : 'Volver a la calculadora'}</a>
+						<a href={english ? '/en/contact-us/' : '/contact-us/'} class="inline-flex min-h-11 items-center justify-center rounded-full border border-hairline bg-white px-5 text-sm font-medium text-ink transition hover:bg-hairline-soft">{english ? 'Contact support' : 'Contactar con soporte'}</a>
+					</div>
+				</div>
+			<p class="mt-5 text-center text-xs text-mute">{english ? 'Need help with a calculation?' : '¿Necesitas ayuda con un cálculo?'} <a class="font-medium text-body underline underline-offset-4 hover:text-ink" href="mailto:help@calculadoradedescuentos.com">{english ? 'Email us' : 'Escríbenos'}</a>.</p>
+			</div>
+		</main>
+
+		<SiteFooter />
+	</div>
+</Layout>

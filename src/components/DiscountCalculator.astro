@@ -1,0 +1,589 @@
+---
+interface Props {
+	lang?: 'es' | 'en';
+}
+
+const { lang = 'es' } = Astro.props;
+const text = lang === 'en'
+	? {
+		heroTitle: 'Discount calculator for sale prices and savings',
+		heroIntro: 'Calculate a sale price, estimated tax, and total savings in seconds. Find the original price or apply two or three successive discounts.',
+		question: 'What would you like to calculate?', currency: 'Currency', choose: 'Choose a calculation',
+		group: 'Choose what you want to calculate', saleMode: 'Sale price', originalMode: 'Original price', rateMode: 'Discount %',
+		originalPrice: 'Original price', beforeDiscount: 'Price before any discounts.', discountRate: 'Discount percentage', usualRates: 'Common discount percentages',
+		pickRate: 'Choose a common discount or enter your own.', stackLabel: 'Add a second or third discount', stackHelp: 'Each discount applies to the remaining price; the percentages are not added together.',
+		second: 'Second discount', third: 'Third discount', optional: 'Optional', doubleHint: 'For a double discount.', tripleHint: 'For a triple discount.',
+		tax: 'Sales tax rate', localTax: 'Enter your local rate', taxHelp: 'Estimate tax on the discounted price using the rate you enter.',
+		salePrice: 'Sale price', saleHelp: 'The amount shown on the sale label.',
+		usualPrice: 'The usual price before the sale.', afterDiscount: 'The price after the discount.',
+		calculate: 'Calculate', readyStatus: 'Enter your details and press Calculate to see the result.',
+		privacyNote: 'Prices stay in your browser. Press Calculate to update the result.', resultAria: 'Discount calculation result',
+		breakdown: 'Price breakdown', yourResult: 'Your result', originalRow: 'Original price', saleRow: 'Sale price', discountRow: 'Discount', savings: 'Total savings',
+		taxRow: 'Sales tax', totalTax: 'Estimated total with tax', discountApplied: 'Discount applied',
+		fullDiscount: 'This item is fully discounted.', remaining: (value: string) => `You keep ${value} of the original price.`,
+		reverseHint: 'A 100% discount leaves no original price to recover.',
+		copy: 'Copy breakdown', copied: 'Copied', copyFailed: 'Could not copy', reverse: 'Calculate original price', taxNote: 'Tax is an estimate based on the rate entered. Rules vary by location; shipping is not included.',
+	}
+	: {
+		heroTitle: 'Calculadora de descuentos para precios rebajados y ahorros',
+		heroIntro: 'Calcula en segundos el precio rebajado, el impuesto estimado y el ahorro total. Averigua el precio original o aplica dos o tres descuentos seguidos.',
+		question: 'Â¿QuÃ© quieres calcular?', currency: 'Moneda', choose: 'Elige un cÃ¡lculo',
+		group: 'Elige quÃ© quieres calcular', saleMode: 'Precio rebajado', originalMode: 'Precio original', rateMode: 'Descuento %',
+		originalPrice: 'Precio original', beforeDiscount: 'Precio antes de aplicar cualquier descuento.', discountRate: 'Porcentaje de descuento', usualRates: 'Porcentajes de descuento habituales',
+		pickRate: 'Elige un descuento habitual o introduce uno propio.', stackLabel: 'AÃ±adir un segundo o tercer descuento', stackHelp: 'Cada descuento se aplica al precio que queda tras el anterior; los porcentajes no se suman entre sÃ­.',
+		second: 'Segundo descuento', third: 'Tercer descuento', optional: 'Opcional', doubleHint: 'Para un descuento doble.', tripleHint: 'Para un descuento triple.',
+		tax: 'Tipo de impuesto sobre las ventas', localTax: 'Introduce el tipo local', taxHelp: 'Estima el impuesto sobre el precio rebajado con el tipo que indiques.',
+		salePrice: 'Precio rebajado', saleHelp: 'El importe indicado en la etiqueta de oferta.',
+		usualPrice: 'El precio habitual antes de la oferta.', afterDiscount: 'El precio despuÃ©s del descuento.',
+		calculate: 'Calcular', readyStatus: 'Introduce los datos y pulsa Calcular para ver el resultado.',
+		privacyNote: 'Los precios se quedan en tu navegador. Pulsa Calcular para actualizar el resultado.', resultAria: 'Resultado del cÃ¡lculo del descuento',
+		breakdown: 'Desglose del precio', yourResult: 'Tu resultado', originalRow: 'Precio original', saleRow: 'Precio rebajado', discountRow: 'Descuento', savings: 'Ahorro total',
+		taxRow: 'Impuesto sobre las ventas', totalTax: 'Total estimado con impuestos', discountApplied: 'Descuento aplicado',
+		fullDiscount: 'Este artÃ­culo tiene un descuento total.', remaining: (value: string) => `Conservas ${value} del precio original.`,
+		reverseHint: 'Un descuento del 100 % no permite obtener un precio original.',
+		copy: 'Copiar desglose', copied: 'Copiado', copyFailed: 'No se pudo copiar', reverse: 'Calcular precio original', taxNote: 'El impuesto es una estimaciÃ³n segÃºn el tipo indicado. Las normas varÃ­an segÃºn la zona; no se incluye el envÃ­o.',
+	};
+---
+
+<section id="calculator" class="relative isolate mx-auto w-full max-w-6xl px-4 pb-16 pt-5 sm:px-6 sm:pb-24 sm:pt-8 lg:px-8">
+	<div class="hero-mesh pointer-events-none absolute inset-x-8 top-0 -z-10 h-72 opacity-80 sm:inset-x-24 sm:h-96"></div>
+
+	<div class="mb-8 text-center sm:mb-10">
+		<h1 class="mx-auto max-w-3xl text-4xl font-semibold leading-[1.04] tracking-[-0.055em] text-ink sm:text-5xl lg:text-[56px]">{text.heroTitle}</h1>
+		<p class="mx-auto mt-5 max-w-2xl text-base leading-7 text-body sm:text-lg">
+			{text.heroIntro}
+		</p>
+	</div>
+
+	<div class="overflow-hidden rounded-xl border border-hairline bg-elevated shadow-whisper">
+		<div class="flex flex-col gap-5 border-b border-hairline px-5 py-5 sm:flex-row sm:items-center sm:justify-between sm:px-7">
+			<div>
+				<h2 class="text-xl font-semibold tracking-[-0.04em] text-ink sm:text-2xl">{text.question}</h2>
+			</div>
+			<label class="flex items-center gap-3 text-sm font-medium text-body">
+				<span>{text.currency}</span>
+				<select data-currency class="min-h-11 min-w-36 rounded-md border border-hairline bg-white px-3 text-base text-ink sm:text-sm outline-none transition focus:border-link focus:ring-2 focus:ring-link-soft">
+					<option value="USD" selected>USD Â· $</option>
+					<option value="EUR">EUR Â· â‚¬</option>
+					<option value="GBP">GBP Â· Â£</option>
+				</select>
+			</label>
+		</div>
+
+		<div class="grid lg:grid-cols-[1.04fr_0.96fr]">
+			<form data-calculator-form class="p-5 sm:p-7" novalidate>
+				<p class="text-sm font-medium text-ink">{text.choose}</p>
+				<div class="mt-3 grid grid-cols-3 gap-1 rounded-lg border border-hairline bg-hairline-soft p-1" role="group" aria-label={text.group}>
+					<button type="button" data-mode-button="sale" aria-pressed="true" class="min-h-10 rounded-md px-2 text-xs font-medium text-body transition hover:text-ink aria-pressed:bg-white aria-pressed:text-ink aria-pressed:shadow-whisper sm:px-3 sm:text-sm">{text.saleMode}</button>
+					<button type="button" data-mode-button="original" aria-pressed="false" class="min-h-10 rounded-md px-2 text-xs font-medium text-body transition hover:text-ink aria-pressed:bg-white aria-pressed:text-ink aria-pressed:shadow-whisper sm:px-3 sm:text-sm">{text.originalMode}</button>
+					<button type="button" data-mode-button="rate" aria-pressed="false" class="min-h-10 rounded-md px-2 text-xs font-medium text-body transition hover:text-ink aria-pressed:bg-white aria-pressed:text-ink aria-pressed:shadow-whisper sm:px-3 sm:text-sm">{text.rateMode}</button>
+				</div>
+
+				<div data-fields-panel="sale" class="mt-6 space-y-5">
+					<label class="block text-sm font-medium text-ink" for="sale-original-price">
+						{text.originalPrice}
+						<span class="mt-2 flex rounded-md border border-hairline bg-white transition focus-within:border-link focus-within:ring-2 focus-within:ring-link-soft">
+							<input id="sale-original-price" data-input="originalPrice" type="number" inputmode="decimal" min="0" step="0.01" value="120" class="min-h-12 w-full min-w-0 bg-transparent px-3 text-base font-medium text-ink outline-none placeholder:text-faint" aria-describedby="sale-original-help" />
+							<span data-currency-code class="flex shrink-0 items-center pr-3 text-xs font-medium text-mute">USD</span>
+						</span>
+						<span id="sale-original-help" class="mt-1.5 block text-xs font-normal text-mute">{text.beforeDiscount}</span>
+					</label>
+
+					<div>
+						<label class="block text-sm font-medium text-ink" for="sale-discount-percent">{text.discountRate}</label>
+						<span class="mt-2 flex rounded-md border border-hairline bg-white transition focus-within:border-link focus-within:ring-2 focus-within:ring-link-soft">
+							<input id="sale-discount-percent" data-input="discountPercent" type="number" inputmode="decimal" min="0" max="100" step="0.1" value="25" class="min-h-12 w-full min-w-0 bg-transparent px-3 text-base font-medium text-ink outline-none placeholder:text-faint" aria-describedby="sale-discount-help" />
+							<span class="flex shrink-0 items-center pr-3 text-sm text-mute" aria-hidden="true">%</span>
+						</span>
+						<p id="sale-discount-help" class="mt-1.5 text-xs text-mute">{text.pickRate}</p>
+						<div class="mt-3 flex flex-wrap gap-2" aria-label={text.usualRates}>
+							{[10, 15, 20, 25, 30, 40, 50].map((rate) => (
+								<button type="button" data-quick-rate={rate} aria-pressed={rate === 25 ? 'true' : 'false'} class="min-h-11 rounded-full border border-hairline bg-white px-3.5 text-xs font-medium text-body transition hover:border-link hover:text-link aria-pressed:border-link-soft aria-pressed:bg-link-soft aria-pressed:text-link-deep">{rate}%</button>
+							))}
+						</div>
+					</div>
+
+					<details class="group rounded-lg border border-hairline bg-white px-4 py-3">
+						<summary class="flex min-h-11 cursor-pointer list-none items-center justify-between gap-3 text-sm font-medium text-ink marker:hidden">
+							<span>{text.stackLabel}</span>
+							<span class="text-lg font-normal text-mute transition group-open:rotate-45" aria-hidden="true">+</span>
+						</summary>
+						<p class="mt-2 text-xs leading-5 text-body">{text.stackHelp}</p>
+						<div class="mt-4 grid gap-4 sm:grid-cols-2">
+							<label class="block text-sm font-medium text-ink" for="sale-discount-percent-two">
+								{text.second}
+								<span class="mt-2 flex rounded-md border border-hairline bg-white transition focus-within:border-link focus-within:ring-2 focus-within:ring-link-soft">
+									<input id="sale-discount-percent-two" data-input="discountPercent2" type="number" inputmode="decimal" min="0" max="100" step="0.1" placeholder={text.optional} class="min-h-11 w-full min-w-0 bg-transparent px-3 text-base font-medium text-ink outline-none placeholder:text-faint sm:text-sm" />
+									<span class="flex shrink-0 items-center pr-3 text-sm text-mute" aria-hidden="true">%</span>
+								</span>
+								<span class="mt-1.5 block text-xs font-normal text-mute">{text.doubleHint}</span>
+							</label>
+							<label class="block text-sm font-medium text-ink" for="sale-discount-percent-three">
+								{text.third}
+								<span class="mt-2 flex rounded-md border border-hairline bg-white transition focus-within:border-link focus-within:ring-2 focus-within:ring-link-soft">
+									<input id="sale-discount-percent-three" data-input="discountPercent3" type="number" inputmode="decimal" min="0" max="100" step="0.1" placeholder={text.optional} class="min-h-11 w-full min-w-0 bg-transparent px-3 text-base font-medium text-ink outline-none placeholder:text-faint sm:text-sm" />
+									<span class="flex shrink-0 items-center pr-3 text-sm text-mute" aria-hidden="true">%</span>
+								</span>
+								<span class="mt-1.5 block text-xs font-normal text-mute">{text.tripleHint}</span>
+							</label>
+						</div>
+					</details>
+
+					<label class="block text-sm font-medium text-ink" for="sale-tax-percent">
+						{text.tax} <span class="font-normal text-mute">({text.optional.toLowerCase()})</span>
+						<span class="mt-2 flex rounded-md border border-hairline bg-white transition focus-within:border-link focus-within:ring-2 focus-within:ring-link-soft">
+							<input id="sale-tax-percent" data-input="taxPercent" type="number" inputmode="decimal" min="0" max="100" step="0.01" placeholder={text.localTax} class="min-h-11 w-full min-w-0 bg-transparent px-3 text-base font-medium text-ink outline-none placeholder:text-faint sm:text-sm" aria-describedby="sale-tax-help" />
+							<span class="flex shrink-0 items-center pr-3 text-sm text-mute" aria-hidden="true">%</span>
+						</span>
+						<span id="sale-tax-help" class="mt-1.5 block text-xs font-normal text-mute">{text.taxHelp}</span>
+					</label>
+				</div>
+
+				<div data-fields-panel="original" class="mt-6 hidden space-y-5" hidden>
+					<label class="block text-sm font-medium text-ink" for="original-sale-price">
+						{text.salePrice}
+						<span class="mt-2 flex rounded-md border border-hairline bg-white transition focus-within:border-link focus-within:ring-2 focus-within:ring-link-soft">
+							<input id="original-sale-price" data-input="discountedPrice" type="number" inputmode="decimal" min="0" step="0.01" value="90" class="min-h-12 w-full min-w-0 bg-transparent px-3 text-base font-medium text-ink outline-none placeholder:text-faint" aria-describedby="original-sale-help" />
+							<span data-currency-code class="flex shrink-0 items-center pr-3 text-xs font-medium text-mute">USD</span>
+						</span>
+						<span id="original-sale-help" class="mt-1.5 block text-xs font-normal text-mute">{text.saleHelp}</span>
+					</label>
+
+					<div>
+						<label class="block text-sm font-medium text-ink" for="original-discount-percent">{text.discountRate}</label>
+						<span class="mt-2 flex rounded-md border border-hairline bg-white transition focus-within:border-link focus-within:ring-2 focus-within:ring-link-soft">
+							<input id="original-discount-percent" data-input="discountPercent" type="number" inputmode="decimal" min="0" max="99.9" step="0.1" value="25" class="min-h-12 w-full min-w-0 bg-transparent px-3 text-base font-medium text-ink outline-none placeholder:text-faint" aria-describedby="original-discount-help" />
+							<span class="flex shrink-0 items-center pr-3 text-sm text-mute" aria-hidden="true">%</span>
+						</span>
+						<p id="original-discount-help" class="mt-1.5 text-xs text-mute">{text.reverseHint}</p>
+						<div class="mt-3 flex flex-wrap gap-2" aria-label={text.usualRates}>
+							{[10, 15, 20, 25, 30, 40, 50].map((rate) => (
+								<button type="button" data-quick-rate={rate} aria-pressed={rate === 25 ? 'true' : 'false'} class="min-h-11 rounded-full border border-hairline bg-white px-3.5 text-xs font-medium text-body transition hover:border-link hover:text-link aria-pressed:border-link-soft aria-pressed:bg-link-soft aria-pressed:text-link-deep">{rate}%</button>
+							))}
+						</div>
+					</div>
+				</div>
+
+				<div data-fields-panel="rate" class="mt-6 hidden space-y-5" hidden>
+					<label class="block text-sm font-medium text-ink" for="rate-original-price">
+						{text.originalPrice}
+						<span class="mt-2 flex rounded-md border border-hairline bg-white transition focus-within:border-link focus-within:ring-2 focus-within:ring-link-soft">
+							<input id="rate-original-price" data-input="originalPrice" type="number" inputmode="decimal" min="0.01" step="0.01" value="120" class="min-h-12 w-full min-w-0 bg-transparent px-3 text-base font-medium text-ink outline-none placeholder:text-faint" aria-describedby="rate-original-help" />
+							<span data-currency-code class="flex shrink-0 items-center pr-3 text-xs font-medium text-mute">USD</span>
+						</span>
+						<span id="rate-original-help" class="mt-1.5 block text-xs font-normal text-mute">{text.usualPrice}</span>
+					</label>
+
+					<label class="block text-sm font-medium text-ink" for="rate-sale-price">
+						{text.salePrice}
+						<span class="mt-2 flex rounded-md border border-hairline bg-white transition focus-within:border-link focus-within:ring-2 focus-within:ring-link-soft">
+							<input id="rate-sale-price" data-input="discountedPrice" type="number" inputmode="decimal" min="0" step="0.01" value="90" class="min-h-12 w-full min-w-0 bg-transparent px-3 text-base font-medium text-ink outline-none placeholder:text-faint" aria-describedby="rate-sale-help" />
+							<span data-currency-code class="flex shrink-0 items-center pr-3 text-xs font-medium text-mute">USD</span>
+						</span>
+						<span id="rate-sale-help" class="mt-1.5 block text-xs font-normal text-mute">{text.afterDiscount}</span>
+					</label>
+				</div>
+
+				<button type="submit" class="mt-6 inline-flex min-h-12 w-full items-center justify-center rounded-md bg-ink px-5 text-sm font-semibold text-white transition hover:bg-body focus-visible:outline-link sm:w-auto sm:min-w-44">{text.calculate}</button>
+				<p data-calculation-status class="mt-3 min-h-5 text-xs leading-5 text-body" role="status" aria-live="polite">{text.readyStatus}</p>
+				<p class="mt-3 flex items-start gap-2 rounded-md bg-hairline-soft px-3 py-3 text-xs leading-5 text-body">
+					<svg class="mt-0.5 h-4 w-4 shrink-0 text-link" viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M10 2.5 11.8 8.2 17.5 10l-5.7 1.8L10 17.5l-1.8-5.7L2.5 10l5.7-1.8L10 2.5Z" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round" /></svg>
+					<span>{text.privacyNote}</span>
+				</p>
+			</form>
+
+			<aside class="border-t border-hairline bg-canvas px-5 py-6 sm:px-7 sm:py-7 lg:border-l lg:border-t-0" aria-label={text.resultAria}>
+				<div class="flex items-center justify-between gap-3">
+					<p class="text-sm font-medium text-body">{text.breakdown}</p>
+					<span data-result-badge class="rounded-full bg-link-soft px-2.5 py-1 text-[11px] font-semibold tracking-wide text-link-deep" hidden>25% {lang === 'en' ? 'OFF' : 'DE DESCUENTO'}</span>
+				</div>
+				<div class="mt-6" aria-live="polite" aria-atomic="true">
+					<p data-main-label class="text-sm text-body">{text.yourResult}</p>
+					<p data-main-value class="mt-1 break-all text-4xl font-semibold leading-none tracking-[-0.055em] text-ink sm:text-5xl">&mdash;</p>
+				</div>
+
+				<p data-result-error class="mt-5 rounded-md border border-warning/20 bg-warning/5 px-3 py-2.5 text-sm leading-5 text-warning" role="alert" hidden></p>
+
+				<dl data-result-details class="mt-7 divide-y divide-hairline border-y border-hairline text-sm" hidden>
+					<div data-result-row="original" class="flex items-center justify-between gap-4 py-3.5">
+						<dt class="text-body">{text.originalRow}</dt>
+						<dd data-result-original class="font-medium tabular-nums text-ink">$120.00</dd>
+					</div>
+					<div data-result-row="sale" class="flex items-center justify-between gap-4 py-3.5">
+						<dt class="text-body">{text.saleRow}</dt>
+						<dd data-result-sale class="font-medium tabular-nums text-ink">$90.00</dd>
+					</div>
+					<div data-result-row="rate" class="flex items-center justify-between gap-4 py-3.5">
+						<dt class="text-body">{text.discountRow}</dt>
+						<dd data-result-rate class="font-medium tabular-nums text-ink">25%</dd>
+					</div>
+					<div data-result-row="savings" class="flex items-center justify-between gap-4 py-3.5">
+						<dt class="text-body">{text.savings}</dt>
+						<dd data-result-savings class="font-semibold tabular-nums text-link-deep">$30.00</dd>
+					</div>
+					<div data-result-row="tax" class="flex items-center justify-between gap-4 py-3.5" hidden>
+						<dt class="text-body">{text.taxRow}</dt>
+						<dd data-result-tax class="font-medium tabular-nums text-ink">$0.00</dd>
+					</div>
+					<div data-result-row="total" class="flex items-center justify-between gap-4 py-3.5" hidden>
+						<dt class="font-medium text-ink">{text.totalTax}</dt>
+						<dd data-result-total class="font-semibold tabular-nums text-ink">$0.00</dd>
+					</div>
+				</dl>
+				<p data-stack-summary class="mt-4 rounded-md bg-white px-3 py-2.5 text-xs leading-5 text-body" hidden></p>
+
+				<div data-result-meter class="mt-5" hidden>
+					<div class="flex items-center justify-between gap-3 text-xs text-body">
+						<span>{text.discountApplied}</span>
+						<span data-result-bar-label class="font-medium tabular-nums text-ink">25%</span>
+					</div>
+					<div class="mt-2 h-1.5 overflow-hidden rounded-full bg-hairline">
+						<div data-result-bar class="h-full rounded-full bg-link transition-[width] duration-300" style="width: 25%"></div>
+					</div>
+					<p data-result-caption class="mt-2 text-xs leading-5 text-mute">{text.remaining('75%')}</p>
+				</div>
+
+				<div class="mt-6 flex flex-col gap-2 sm:flex-row">
+					<button type="button" data-copy disabled class="inline-flex min-h-11 flex-1 items-center justify-center gap-2 rounded-md border border-hairline bg-white px-4 text-sm font-medium text-ink transition hover:bg-hairline-soft focus-visible:outline-link disabled:cursor-not-allowed disabled:opacity-50">
+						<svg class="h-4 w-4" viewBox="0 0 20 20" fill="none" aria-hidden="true"><rect x="7" y="7" width="9" height="10" rx="1.5" stroke="currentColor" stroke-width="1.4"/><path d="M12 7V5.5A1.5 1.5 0 0 0 10.5 4h-5A1.5 1.5 0 0 0 4 5.5v8A1.5 1.5 0 0 0 5.5 15H7" stroke="currentColor" stroke-width="1.4"/></svg>
+						<span data-copy-label>{text.copy}</span>
+					</button>
+					<button type="button" data-reverse disabled class="inline-flex min-h-11 flex-1 items-center justify-center gap-2 rounded-md bg-ink px-4 text-sm font-medium text-white transition hover:bg-body focus-visible:outline-link disabled:cursor-not-allowed disabled:opacity-50">
+						{text.reverse}
+						<svg class="h-4 w-4" viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M4 10h11m0 0-4.5-4.5M15 10l-4.5 4.5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+					</button>
+				</div>
+				<p class="mt-3 text-center text-[11px] leading-5 text-mute">{text.taxNote}</p>
+			</aside>
+		</div>
+	</div>
+</section>
+
+<script>
+	import {
+		calculateDiscountedPrice,
+		calculateOriginalPrice,
+		calculateDiscountFromPrices,
+		calculateStackedDiscount,
+		formatCurrency,
+		roundCurrencyAmount,
+		type DiscountResult,
+	} from '../lib/discount';
+
+	type CalculationMode = 'sale' | 'original' | 'rate';
+	const english = document.documentElement.lang === 'en';
+	const ui = english
+		? {
+			changed: 'You changed the values. Press Calculate to update the result.',
+			pending: 'Enter your details and press Calculate to see the result.',
+			missingSale: 'Enter the original price and discount to see the result.',
+			missingSecond: 'Enter a second discount before adding a third.',
+			invalidDiscounts: 'Each discount must be between 0% and 100%.',
+			invalidTax: 'Enter a tax rate between 0% and 100%.',
+			missingOriginal: 'Enter the sale price and discount to calculate the original price.',
+			invalidReverseRate: 'Enter a discount from 0% to less than 100%.',
+			missingRate: 'Enter the original price and sale price to calculate the discount.',
+			saleOverOriginal: 'The sale price must be less than or equal to the original price.',
+			zeroOriginal: 'The original price must be greater than zero.',
+			review: 'Check the details above and try again.',
+			reviewStatus: 'Check the values and press Calculate again.',
+			estimated: 'Estimated total with tax',
+			pay: 'Youâ€™ll pay',
+			original: 'Original price',
+			discountPercent: 'Discount percentage',
+			off: 'OFF',
+			then: ' then ',
+			appliedTotal: ' applied in this order Â· ',
+			discountTotal: ' total discount.',
+			full: 'This item is fully discounted.',
+			keep: (value: string) => `You keep ${value} of the original price.`,
+			calculated: 'Calculation complete with the current values.',
+			copyOriginal: 'Original price', copyDiscounts: 'Discounts applied', copyDiscount: 'Discount', copySavings: 'You save',
+			copySale: 'Sale price', copyTax: 'Sales tax', copyTotal: 'Estimated total', copied: 'Copied', copyFailed: 'Could not copy', copyLabel: 'Copy breakdown',
+		}
+		: {
+			changed: 'Has cambiado los datos. Pulsa Calcular para actualizar el resultado.',
+			pending: 'Introduce los datos y pulsa Calcular para ver el resultado.',
+			missingSale: 'Introduce el precio original y el descuento para ver el resultado.',
+			missingSecond: 'Introduce un segundo descuento antes de aÃ±adir el tercero.',
+			invalidDiscounts: 'Cada descuento debe estar entre el 0 % y el 100 %.',
+			invalidTax: 'Introduce un tipo de impuesto entre el 0 % y el 100 %.',
+			missingOriginal: 'Introduce el precio rebajado y el descuento para calcular el precio original.',
+			invalidReverseRate: 'Introduce un descuento desde el 0 % hasta menos del 100 %.',
+			missingRate: 'Introduce el precio original y el precio rebajado para calcular el descuento.',
+			saleOverOriginal: 'El precio rebajado debe ser igual o inferior al precio original.',
+			zeroOriginal: 'El precio original debe ser mayor que cero.',
+			review: 'Revisa los datos anteriores e intÃ©ntalo de nuevo.',
+			reviewStatus: 'Revisa los datos y vuelve a pulsar Calcular.',
+			estimated: 'Total estimado con impuestos',
+			pay: 'PagarÃ¡s',
+			original: 'Precio original',
+			discountPercent: 'Porcentaje de descuento',
+			off: 'DE DESCUENTO',
+			then: ' y despuÃ©s ',
+			appliedTotal: ' aplicados en este orden Â· ',
+			discountTotal: ' de descuento total.',
+			full: 'Este artÃ­culo tiene un descuento total.',
+			keep: (value: string) => `Conservas ${value} del precio original.`,
+			calculated: 'CÃ¡lculo realizado con los datos actuales.',
+			copyOriginal: 'Precio original', copyDiscounts: 'Descuentos aplicados', copyDiscount: 'Descuento', copySavings: 'Ahorras',
+			copySale: 'Precio rebajado', copyTax: 'Impuesto sobre las ventas', copyTotal: 'Total estimado', copied: 'Copiado', copyFailed: 'No se pudo copiar', copyLabel: 'Copiar desglose',
+		};
+	const calculatorForm = document.querySelector<HTMLFormElement>('[data-calculator-form]');
+	const currencySelect = document.querySelector<HTMLSelectElement>('[data-currency]');
+	const modeButtons = document.querySelectorAll<HTMLButtonElement>('[data-mode-button]');
+	const panels = document.querySelectorAll<HTMLDivElement>('[data-fields-panel]');
+	const mainLabel = document.querySelector<HTMLParagraphElement>('[data-main-label]');
+	const mainValue = document.querySelector<HTMLParagraphElement>('[data-main-value]');
+	const error = document.querySelector<HTMLParagraphElement>('[data-result-error]');
+	const details = document.querySelector<HTMLDListElement>('[data-result-details]');
+	const badge = document.querySelector<HTMLSpanElement>('[data-result-badge]');
+	const copyButton = document.querySelector<HTMLButtonElement>('[data-copy]');
+	const copyLabel = document.querySelector<HTMLSpanElement>('[data-copy-label]');
+	const reverseButton = document.querySelector<HTMLButtonElement>('[data-reverse]');
+	const meter = document.querySelector<HTMLDivElement>('[data-result-meter]');
+	const bar = document.querySelector<HTMLDivElement>('[data-result-bar]');
+	const barLabel = document.querySelector<HTMLSpanElement>('[data-result-bar-label]');
+	const caption = document.querySelector<HTMLParagraphElement>('[data-result-caption]');
+	const stackSummary = document.querySelector<HTMLParagraphElement>('[data-stack-summary]');
+	const calculationStatus = document.querySelector<HTMLElement>('[data-calculation-status]');
+	const inputs = [...document.querySelectorAll<HTMLInputElement>('[data-input]')];
+	let mode: CalculationMode = 'sale';
+	let lastResult: DiscountResult | null = null;
+	let lastTaxRate = 0;
+	let lastTaxAmount = 0;
+	let lastEstimatedTotal = 0;
+	let lastDiscountSteps: number[] = [];
+	let hasCalculated = false;
+	let pendingChanges = false;
+
+	const getInput = (name: string): HTMLInputElement | null => {
+		const panel = document.querySelector<HTMLDivElement>(`[data-fields-panel="${mode}"]`);
+		return panel?.querySelector<HTMLInputElement>(`[data-input="${name}"]`) ?? null;
+	};
+	const readNumber = (name: string): number | null => {
+		const input = getInput(name);
+		if (!input || input.value.trim() === '') return null;
+		const value = Number(input.value);
+		return Number.isFinite(value) ? value : null;
+	};
+	const currentCurrency = (): string => currencySelect?.value || 'USD';
+	const money = (amount: number): string => formatCurrency(amount, currentCurrency(), english ? 'en-US' : 'es-ES');
+	const percent = (amount: number): string => `${new Intl.NumberFormat(english ? 'en-US' : 'es-ES', { maximumFractionDigits: 2 }).format(amount)}%`;
+	const setText = (selector: string, text: string): void => {
+		const element = document.querySelector<HTMLElement>(selector);
+		if (element) element.textContent = text;
+	};
+	const setRow = (name: string, hidden: boolean): void => {
+		const row = document.querySelector<HTMLDivElement>(`[data-result-row="${name}"]`);
+		if (row) row.hidden = hidden;
+	};
+	const setError = (message: string): void => {
+		if (copyButton) copyButton.disabled = Boolean(message);
+		if (reverseButton) reverseButton.disabled = Boolean(message);
+		if (message) hasCalculated = false;
+		if (error) {
+			error.textContent = message;
+			error.hidden = !message;
+		}
+		if (details) details.hidden = Boolean(message);
+		if (meter) meter.hidden = Boolean(message);
+		if (badge) badge.hidden = Boolean(message);
+		if (mainValue) mainValue.textContent = message ? 'â€”' : mainValue.textContent;
+	};
+	const markPending = (): void => {
+		pendingChanges = true;
+		if (calculationStatus) calculationStatus.textContent = hasCalculated
+			? ui.changed
+			: ui.pending;
+	};
+	const setMode = (nextMode: CalculationMode): void => {
+		mode = nextMode;
+		for (const button of modeButtons) {
+			button.setAttribute('aria-pressed', String(button.dataset.modeButton === mode));
+		}
+		for (const panel of panels) {
+			const active = panel.dataset.fieldsPanel === mode;
+			panel.hidden = !active;
+			panel.classList.toggle('hidden', !active);
+		}
+		markPending();
+	};
+	const validateActivePanel = (): boolean => {
+		const panel = document.querySelector<HTMLDivElement>(`[data-fields-panel="${mode}"]`);
+		for (const input of panel?.querySelectorAll<HTMLInputElement>('[data-input]') || []) {
+			if ((input.value.trim() !== '' || input.validity.badInput) && !input.checkValidity()) {
+				input.reportValidity();
+				return false;
+			}
+		}
+		return true;
+	};
+	const updateResult = (): void => {
+		let result: DiscountResult | null = null;
+		let headline = '';
+		let hiddenRow = '';
+		let message = '';
+		let taxRate = 0;
+		let discountSteps: number[] = [];
+
+		if (mode === 'sale') {
+			const originalPrice = readNumber('originalPrice');
+			const discountPercent = readNumber('discountPercent');
+			const secondDiscount = readNumber('discountPercent2');
+			const thirdDiscount = readNumber('discountPercent3');
+			taxRate = readNumber('taxPercent') ?? 0;
+			if (originalPrice === null || discountPercent === null) message = ui.missingSale;
+			else if (thirdDiscount !== null && secondDiscount === null) message = ui.missingSecond;
+			else if ([discountPercent, secondDiscount, thirdDiscount].some((rate) => rate !== null && (rate < 0 || rate > 100))) message = ui.invalidDiscounts;
+			else if (taxRate < 0 || taxRate > 100) message = ui.invalidTax;
+			else {
+				discountSteps = [discountPercent, ...(secondDiscount === null ? [] : [secondDiscount]), ...(thirdDiscount === null ? [] : [thirdDiscount])];
+				result = discountSteps.length > 1
+					? calculateStackedDiscount(originalPrice, discountSteps)
+					: calculateDiscountedPrice(originalPrice, discountPercent);
+			}
+			headline = taxRate > 0 ? ui.estimated : ui.pay;
+			hiddenRow = taxRate > 0 ? 'total' : 'sale';
+		} else if (mode === 'original') {
+			const discountedPrice = readNumber('discountedPrice');
+			const discountPercent = readNumber('discountPercent');
+			if (discountedPrice === null || discountPercent === null) message = ui.missingOriginal;
+			else if (discountPercent < 0 || discountPercent >= 100) message = ui.invalidReverseRate;
+			else result = calculateOriginalPrice(discountedPrice, discountPercent);
+			headline = ui.original;
+			hiddenRow = 'original';
+		} else {
+			const originalPrice = readNumber('originalPrice');
+			const discountedPrice = readNumber('discountedPrice');
+			if (originalPrice === null || discountedPrice === null) message = ui.missingRate;
+			else if (discountedPrice > originalPrice) message = ui.saleOverOriginal;
+			else if (originalPrice <= 0) message = ui.zeroOriginal;
+			else result = calculateDiscountFromPrices(originalPrice, discountedPrice);
+			headline = ui.discountPercent;
+			hiddenRow = 'rate';
+		}
+
+		if (!result && !message) message = ui.review;
+		if (message) {
+			setError(message);
+			if (calculationStatus) calculationStatus.textContent = ui.reviewStatus;
+			if (stackSummary) stackSummary.hidden = true;
+			return;
+		}
+
+		if (!result) return;
+		lastResult = result;
+		lastTaxRate = mode === 'sale' ? taxRate : 0;
+		lastTaxAmount = roundCurrencyAmount(result.discountedPrice * lastTaxRate / 100);
+		lastEstimatedTotal = roundCurrencyAmount(result.discountedPrice + lastTaxAmount);
+		lastDiscountSteps = mode === 'sale' ? discountSteps : [result.discountPercent];
+		if (details) details.hidden = false;
+		if (error) error.hidden = true;
+		if (badge) badge.hidden = false;
+		if (meter) meter.hidden = false;
+		if (mainLabel) mainLabel.textContent = headline;
+		if (mainValue) {
+			mainValue.textContent = mode === 'sale'
+				? money(lastTaxRate > 0 ? lastEstimatedTotal : result.discountedPrice)
+				: mode === 'original'
+					? money(result.originalPrice)
+					: percent(result.discountPercent);
+		}
+		if (badge) badge.textContent = `${percent(result.discountPercent)} ${ui.off}`;
+		setText('[data-result-original]', money(result.originalPrice));
+		setText('[data-result-sale]', money(result.discountedPrice));
+		setText('[data-result-rate]', percent(result.discountPercent));
+		setText('[data-result-savings]', money(result.savings));
+		setText('[data-result-tax]', money(lastTaxAmount));
+		setText('[data-result-total]', money(lastEstimatedTotal));
+		for (const row of ['original', 'sale', 'rate', 'savings', 'tax', 'total']) {
+			const hideTaxRow = (row === 'tax' || row === 'total') && lastTaxRate === 0;
+			setRow(row, row === hiddenRow || hideTaxRow);
+		}
+		if (stackSummary) {
+			stackSummary.hidden = mode !== 'sale' || discountSteps.length < 2;
+			stackSummary.textContent = discountSteps.length > 1
+				? `${discountSteps.map(percent).join(ui.then)}${ui.appliedTotal}${percent(result.discountPercent)}${ui.discountTotal}`
+				: '';
+		}
+		if (bar) bar.style.width = `${Math.min(100, Math.max(0, result.discountPercent))}%`;
+		if (barLabel) barLabel.textContent = percent(result.discountPercent);
+		if (caption) caption.textContent = result.discountPercent === 100
+			? ui.full
+			: ui.keep(percent(100 - result.discountPercent));
+		hasCalculated = true;
+		pendingChanges = false;
+		if (calculationStatus) calculationStatus.textContent = ui.calculated;
+		setError('');
+	};
+
+	calculatorForm?.addEventListener('submit', (event) => {
+		event.preventDefault();
+		if (!validateActivePanel()) return;
+		updateResult();
+	});
+
+	for (const button of modeButtons) {
+		button.addEventListener('click', () => {
+			const nextMode = button.dataset.modeButton;
+			if (nextMode === 'sale' || nextMode === 'original' || nextMode === 'rate') setMode(nextMode);
+		});
+	}
+	for (const input of inputs) {
+		input.addEventListener('input', () => {
+			const panel = input.closest<HTMLDivElement>('[data-fields-panel]');
+			if (panel?.dataset.fieldsPanel === mode) markPending();
+			if (input.dataset.input === 'discountPercent') {
+				for (const quickButton of panel?.querySelectorAll<HTMLButtonElement>('[data-quick-rate]') || []) {
+					quickButton.setAttribute('aria-pressed', String(Number(input.value) === Number(quickButton.dataset.quickRate)));
+				}
+			}
+		});
+	}
+	for (const quickButton of document.querySelectorAll<HTMLButtonElement>('[data-quick-rate]')) {
+		quickButton.addEventListener('click', () => {
+			const panel = quickButton.closest<HTMLDivElement>('[data-fields-panel]');
+			const rateInput = panel?.querySelector<HTMLInputElement>('[data-input="discountPercent"]');
+			const rate = quickButton.dataset.quickRate;
+			if (rateInput && rate) {
+				rateInput.value = rate;
+				rateInput.dispatchEvent(new Event('input', { bubbles: true }));
+			}
+		});
+	}
+	currencySelect?.addEventListener('change', () => {
+		for (const code of document.querySelectorAll<HTMLElement>('[data-currency-code]')) code.textContent = currentCurrency();
+		if (lastResult && hasCalculated && !pendingChanges) updateResult();
+		else markPending();
+	});
+	reverseButton?.addEventListener('click', () => {
+		const saleInput = document.querySelector<HTMLInputElement>('[data-fields-panel="original"] [data-input="discountedPrice"]');
+		const rateInput = document.querySelector<HTMLInputElement>('[data-fields-panel="original"] [data-input="discountPercent"]');
+		if (saleInput) saleInput.value = String(lastResult?.discountedPrice ?? 90);
+		if (rateInput) rateInput.value = String(lastResult?.discountPercent ?? 25);
+		setMode('original');
+	});
+	copyButton?.addEventListener('click', async () => {
+		if (!lastResult) return;
+		const lines = [
+			`${ui.copyOriginal}: ${money(lastResult.originalPrice)}`,
+			...(lastDiscountSteps.length > 1 ? [`${ui.copyDiscounts}: ${lastDiscountSteps.map(percent).join(ui.then)}`] : []),
+			`${ui.copyDiscount}: ${percent(lastResult.discountPercent)}`,
+			`${ui.copySavings}: ${money(lastResult.savings)}`,
+			`${ui.copySale}: ${money(lastResult.discountedPrice)}`,
+			...(lastTaxRate > 0 ? [`${ui.copyTax} (${percent(lastTaxRate)}): ${money(lastTaxAmount)}`, `${ui.copyTotal}: ${money(lastEstimatedTotal)}`] : []),
+		];
+		const text = lines.join('\n');
+		try {
+			await navigator.clipboard.writeText(text);
+			if (copyLabel) copyLabel.textContent = ui.copied;
+			window.setTimeout(() => { if (copyLabel) copyLabel.textContent = ui.copyLabel; }, 1800);
+		} catch {
+			if (copyLabel) copyLabel.textContent = ui.copyFailed;
+			window.setTimeout(() => { if (copyLabel) copyLabel.textContent = ui.copyLabel; }, 1800);
+		}
+	});
+
+</script>
+

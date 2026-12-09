@@ -1,0 +1,330 @@
+---
+import type { ToolKind } from '../data/tools';
+
+interface Field {
+	name: string;
+	label: string;
+	value: number;
+	min?: number;
+	max?: number;
+	step?: number;
+	unit?: string;
+	help?: string;
+}
+
+interface Props {
+	kind: ToolKind;
+	lang?: 'es' | 'en';
+}
+
+const { kind, lang = 'es' } = Astro.props;
+const fieldSets: Record<ToolKind, Field[]> = {
+	percentage: [
+		{ name: 'amount', label: 'Precio o importe', value: 80, min: 0, step: 0.01, help: 'Importe base para calcular el porcentaje.' },
+		{ name: 'rate', label: 'Porcentaje', value: 15, min: 0, step: 0.1, unit: '%' },
+	],
+	tax: [
+		{ name: 'price', label: 'Precio original', value: 120, min: 0, step: 0.01 },
+		{ name: 'discount', label: 'Descuento', value: 25, min: 0, max: 100, step: 0.1, unit: '%' },
+		{ name: 'tax', label: 'Tipo de IVA o impuesto sobre las ventas', value: 8, min: 0, max: 100, step: 0.01, unit: '%' },
+	],
+	'double-discount': [
+		{ name: 'price', label: 'Precio original', value: 100, min: 0, step: 0.01 },
+		{ name: 'first', label: 'Primer descuento', value: 20, min: 0, max: 100, step: 0.1, unit: '%' },
+		{ name: 'second', label: 'Segundo descuento', value: 10, min: 0, max: 100, step: 0.1, unit: '%' },
+	],
+	'triple-discount': [
+		{ name: 'price', label: 'Precio original', value: 100, min: 0, step: 0.01 },
+		{ name: 'first', label: 'Primer descuento', value: 20, min: 0, max: 100, step: 0.1, unit: '%' },
+		{ name: 'second', label: 'Segundo descuento', value: 10, min: 0, max: 100, step: 0.1, unit: '%' },
+		{ name: 'third', label: 'Tercer descuento', value: 5, min: 0, max: 100, step: 0.1, unit: '%' },
+	],
+	'unit-price': [
+		{ name: 'priceA', label: 'Precio del primer formato', value: 4.5, min: 0, step: 0.01 },
+		{ name: 'quantityA', label: 'Cantidad del primer formato', value: 500, min: 0.0001, step: 0.0001, help: 'Usa la misma unidad para ambos formatos, por ejemplo, gramos o mililitros.' },
+		{ name: 'priceB', label: 'Precio del segundo formato', value: 7.99, min: 0, step: 0.01 },
+		{ name: 'quantityB', label: 'Cantidad del segundo formato', value: 1000, min: 0.0001, step: 0.0001 },
+	],
+	'multi-buy': [
+		{ name: 'price', label: 'Precio por artículo', value: 6, min: 0, step: 0.01 },
+		{ name: 'quantity', label: 'Artículos en la cesta', value: 3, min: 1, step: 1 },
+		{ name: 'buy', label: 'Artículos necesarios para la oferta', value: 3, min: 1, step: 1 },
+		{ name: 'pay', label: 'Artículos que pagas', value: 2, min: 0, step: 1 },
+	],
+	'profit-margin': [
+		{ name: 'cost', label: 'Coste por unidad', value: 60, min: 0, step: 0.01, help: 'Incluye los costes por artículo que quieras tener en cuenta.' },
+		{ name: 'price', label: 'Precio de venta habitual', value: 100, min: 0, step: 0.01 },
+		{ name: 'discount', label: 'Descuento propuesto', value: 20, min: 0, max: 100, step: 0.1, unit: '%' },
+	],
+	'volume-discount': [
+		{ name: 'price', label: 'Precio por unidad', value: 20, min: 0, step: 0.01 },
+		{ name: 'quantity', label: 'Cantidad del pedido', value: 50, min: 1, step: 1 },
+		{ name: 'cost', label: 'Coste por unidad', value: 12, min: 0, step: 0.01 },
+		{ name: 'discount', label: 'Descuento por volumen', value: 10, min: 0, max: 100, step: 0.1, unit: '%' },
+	],
+	'price-recovery': [
+		{ name: 'oldPrice', label: 'Precio anterior', value: 100, min: 0, step: 0.01 },
+		{ name: 'newPrice', label: 'Precio tras el aumento', value: 120, min: 0, step: 0.01 },
+	],
+	rewards: [
+		{ name: 'subtotal', label: 'Importe de la compra', value: 100, min: 0, step: 0.01 },
+		{ name: 'coupon', label: 'Descuento del cupón', value: 10, min: 0, max: 100, step: 0.1, unit: '%' },
+		{ name: 'cashback', label: 'Porcentaje de devolución', value: 2, min: 0, max: 100, step: 0.1, unit: '%' },
+		{ name: 'points', label: 'Valor de los puntos canjeables', value: 0, min: 0, step: 0.01 },
+		{ name: 'fees', label: 'Comisiones', value: 0, min: 0, step: 0.01 },
+		{ name: 'extraSpend', label: 'Gasto adicional para cumplir los requisitos', value: 0, min: 0, step: 0.01 },
+	],
+};
+
+const fieldLabels: Record<string, string> = {
+	'Precio o importe': 'Price or amount', Porcentaje: 'Percentage', 'Precio original': 'Original price', Descuento: 'Discount',
+	'Tipo de IVA o impuesto sobre las ventas': 'VAT or sales tax rate', 'Primer descuento': 'First discount', 'Segundo descuento': 'Second discount',
+	'Tercer descuento': 'Third discount', 'Precio del primer formato': 'First package price', 'Cantidad del primer formato': 'First package quantity',
+	'Precio del segundo formato': 'Second package price', 'Cantidad del segundo formato': 'Second package quantity', 'Precio por artículo': 'Price per item',
+	'Artículos en la cesta': 'Items in the basket', 'Artículos necesarios para la oferta': 'Items required for the offer', 'Artículos que pagas': 'Items you pay for',
+	'Coste por unidad': 'Unit cost', 'Precio de venta habitual': 'Regular selling price', 'Descuento propuesto': 'Proposed discount',
+	'Precio por unidad': 'Price per unit', 'Cantidad del pedido': 'Order quantity', 'Descuento por volumen': 'Volume discount',
+	'Precio anterior': 'Previous price', 'Precio tras el aumento': 'Price after increase', 'Importe de la compra': 'Purchase amount',
+	'Descuento del cupón': 'Coupon discount', 'Porcentaje de devolución': 'Cashback rate', 'Valor de los puntos canjeables': 'Redeemable points value',
+	'Comisiones': 'Fees', 'Gasto adicional para cumplir los requisitos': 'Extra spend required to qualify',
+};
+const fieldHelp: Record<string, string> = {
+	'Importe base para calcular el porcentaje.': 'Base amount used to calculate the percentage.',
+	'Usa la misma unidad para ambos formatos, por ejemplo, gramos o mililitros.': 'Use the same measurement for both packages, such as grams or milliliters.',
+	'Incluye los costes por artículo que quieras tener en cuenta.': 'Include any per-item costs you want to account for.',
+};
+const fields = fieldSets[kind].map((field) => lang === 'en'
+	? { ...field, label: fieldLabels[field.label] ?? field.label, help: field.help ? (fieldHelp[field.help] ?? field.help) : undefined }
+	: field);
+const currencies = ['USD', 'EUR', 'GBP'];
+const copy = lang === 'en'
+	? { aria: 'Calculator', enter: 'Enter your details', click: 'Results appear when you press Calculate.', calculate: 'Calculate', status: 'Enter your details and press Calculate to see the result.', caution: 'This is an estimate. Check offer terms, taxes, and fees before you buy or set a price.', result: 'Calculation result', yourResult: 'Your result', yourCalculation: 'Your calculation', resultAppears: 'Your result will appear here when you press Calculate.' }
+	: { aria: 'Calculadora', enter: 'Introduce los datos', click: 'El resultado se actualiza al pulsar Calcular.', calculate: 'Calcular', status: 'Introduce los datos y pulsa Calcular para ver el resultado.', caution: 'Este es un cálculo orientativo. Comprueba las condiciones de la oferta, los impuestos y las comisiones antes de comprar o fijar un precio.', result: 'Resultado del cálculo', yourResult: 'Tu resultado', yourCalculation: 'Tu cálculo', resultAppears: 'El resultado aparecerá aquí cuando pulses Calcular.' };
+---
+
+<section class="rounded-xl border border-hairline bg-white shadow-whisper" data-tool-kind={kind} data-lang={lang} aria-label={copy.aria}>
+	<div class="grid lg:grid-cols-[1fr_0.82fr]">
+		<div class="p-5 sm:p-7 lg:p-8">
+			<div class="flex flex-col gap-2 sm:flex-row sm:items-end sm:justify-between">
+				<div>
+					<h2 class="text-xl font-semibold tracking-[-0.04em] text-ink">{copy.enter}</h2>
+					<p class="mt-1 text-sm leading-6 text-body">{copy.click}</p>
+				</div>
+				<label class="flex w-full items-center gap-2 text-xs font-medium text-body sm:w-auto" for="tool-currency">
+					{lang === 'en' ? 'Currency' : 'Moneda'}
+					<select id="tool-currency" data-currency class="min-h-10 w-full rounded-md border border-hairline bg-white px-3 text-base text-ink sm:w-auto sm:text-sm">
+						{currencies.map((currency) => <option value={currency} selected={currency === 'USD'}>{currency}</option>)}
+					</select>
+				</label>
+			</div>
+			<form data-tool-form class="mt-6">
+			<div data-fields class="grid gap-4 sm:grid-cols-2">
+				{fields.map((field) => (
+					<label class="block min-w-0 text-sm font-medium text-ink" for={`tool-${field.name}`}>
+						{field.label}
+						<span class="mt-2 flex min-h-12 min-w-0 items-center rounded-md border border-hairline bg-white transition focus-within:border-link focus-within:ring-2 focus-within:ring-link-soft">
+							<input id={`tool-${field.name}`} data-field={field.name} type="number" inputmode="decimal" min={field.min ?? 0} max={field.max} step={field.step ?? 'any'} value={field.value} class="min-h-11 w-full min-w-0 bg-transparent px-3 text-base font-medium text-ink outline-none placeholder:text-faint" />
+							{field.unit ? <span class="shrink-0 pr-3 text-sm text-mute">{field.unit}</span> : <span class="shrink-0 pr-3 text-xs text-mute" aria-hidden="true" data-money-code>USD</span>}
+						</span>
+						{field.help && <span class="mt-1.5 block text-xs font-normal leading-5 text-mute">{field.help}</span>}
+					</label>
+				))}
+			</div>
+			<button type="submit" class="mt-6 inline-flex min-h-12 w-full items-center justify-center rounded-md bg-ink px-5 text-sm font-semibold text-white transition hover:bg-body focus-visible:outline-link sm:w-auto sm:min-w-44">{copy.calculate}</button>
+			<p data-calculation-status class="mt-3 min-h-5 text-xs leading-5 text-body" role="status" aria-live="polite">{copy.status}</p>
+			</form>
+			<p class="mt-4 rounded-md bg-hairline-soft px-3 py-2.5 text-xs leading-5 text-body">{copy.caution}</p>
+		</div>
+
+		<aside class="border-t border-hairline bg-canvas p-5 sm:p-7 lg:border-l lg:border-t-0 lg:p-8" aria-label={copy.result}>
+			<p class="text-sm font-medium text-body">{copy.yourResult}</p>
+			<div class="mt-4" aria-live="polite" aria-atomic="true">
+			<p data-result-title class="text-sm text-body">{copy.yourCalculation}</p>
+			<p data-result-main class="mt-1 break-words text-4xl font-semibold leading-tight tracking-[-0.055em] text-ink sm:text-5xl">&mdash;</p>
+			<p data-result-message class="mt-2 text-sm leading-6 text-body">{copy.resultAppears}</p>
+			</div>
+			<dl data-result-rows class="mt-6 divide-y divide-hairline border-y border-hairline text-sm"></dl>
+		</aside>
+	</div>
+</section>
+
+<script>
+	const calculators = document.querySelectorAll<HTMLElement>('[data-tool-kind]');
+
+	for (const calculator of calculators) {
+		const kind = calculator.dataset.toolKind ?? '';
+		const english = calculator.dataset.lang === 'en';
+		const ui = english
+			? {
+				check: 'Check your details', retry: 'Check the values and press Calculate again.', calculated: 'Calculation complete with the current values.',
+				changed: 'You changed the values. Press Calculate to update the result.', pending: 'Enter your details and press Calculate to see the result.',
+				invalid: (label: string) => `${label} must be a valid number within the stated range.`,
+				base: 'Base amount', percentage: 'Percentage', remaining: 'Amount after subtracting it',
+				estimatedTotal: 'Estimated total', taxNote: 'Tax is estimated on the discounted subtotal.',
+				subtotal: 'Discounted subtotal', discountSavings: 'Discount savings', estimatedTax: 'Estimated tax', totalWithTax: 'Total with tax',
+				finalPrice: 'Final price', discountsApplied: 'Discounts applied in this order', totalSavings: 'Total savings', effectiveDiscount: 'Effective discount',
+				lowerUnit: 'Lower unit price', firstPackage: 'First package', secondPackage: 'Second package', unitCompareNote: 'Compare only when both quantities use the same unit.',
+				unitFirst: 'First package unit price', unitSecond: 'Second package unit price', unitDifference: 'Difference per unit', perUnit: 'per unit',
+				wholeItems: 'Use whole numbers for item quantities and make sure the paid quantity does not exceed the offer quantity.',
+				offerTotal: 'Offer total', regularBasket: 'Regular basket total', offerSavings: 'Offer savings', basketDiscount: 'Effective basket discount',
+				offerNote: (buy: number, pay: number) => `The ${buy}-for-${pay} offer applies to complete groups; leftover items are charged at full price.`,
+				grossMargin: 'Gross margin after discount', belowCost: 'At this price, the item is below the unit cost entered.', notAllCosts: 'This estimate excludes costs you did not enter.',
+				salePrice: 'Discounted sale price', profitPerItem: 'Profit per item', markup: 'Markup on unit cost',
+				orderTotal: 'Discounted order total', orderBelowCost: 'The order total is below the product cost entered.', noExtraCosts: 'Excludes tax, shipping, overhead, and payment fees.',
+				unitCostEstimated: 'Estimated product cost', contributionBeforeCosts: 'Contribution before other costs', contributionMargin: 'Contribution margin',
+				increaseRequired: 'The new price must be higher than the previous price to calculate the discount needed to return to it.',
+				recoveryDiscount: 'Discount needed on the new price', recoveryNote: 'This percentage returns the new price to its previous amount.',
+				previousPrice: 'Previous price', newPrice: 'New price', reduceBy: 'Amount to reduce', priceAfter: 'Price after discount',
+				netBenefit: 'Estimated net benefit', rewardsNote: 'Cashback is estimated on the amount after the coupon; actual terms may differ.',
+				couponSavings: 'Coupon savings', cashback: 'Estimated cashback', points: 'Points value', feesAndExtra: 'Fees and extra spending',
+				netPercent: 'Net benefit as a percentage of the purchase',
+			}
+			: {
+				check: 'Revisa los datos', retry: 'Revisa los datos y vuelve a pulsar Calcular.', calculated: 'Cálculo realizado con los datos actuales.',
+				changed: 'Has cambiado los datos. Pulsa Calcular para actualizar el resultado.', pending: 'Introduce los datos y pulsa Calcular para ver el resultado.',
+				invalid: (label: string) => `${label} debe ser un número válido dentro del intervalo indicado.`,
+				base: 'Importe base', percentage: 'Porcentaje', remaining: 'Importe restante tras descontarlo',
+				estimatedTotal: 'Total estimado', taxNote: 'El impuesto se estima sobre el subtotal rebajado.',
+				subtotal: 'Subtotal rebajado', discountSavings: 'Ahorro por descuento', estimatedTax: 'Impuesto estimado', totalWithTax: 'Total con impuestos',
+				finalPrice: 'Precio final', discountsApplied: 'Descuentos aplicados en este orden', totalSavings: 'Ahorro total', effectiveDiscount: 'Descuento efectivo',
+				lowerUnit: 'Menor precio por unidad', firstPackage: 'Primer formato', secondPackage: 'Segundo formato', unitCompareNote: 'Compara solo si las cantidades de ambos formatos usan la misma unidad.',
+				unitFirst: 'Precio por unidad del primer formato', unitSecond: 'Precio por unidad del segundo formato', unitDifference: 'Diferencia por unidad', perUnit: 'por unidad',
+				wholeItems: 'Usa números enteros de artículos y asegúrate de que la cantidad que pagas no supere la cantidad de la oferta.',
+				offerTotal: 'Total de la oferta', regularBasket: 'Total habitual de la cesta', offerSavings: 'Ahorro de la oferta', basketDiscount: 'Descuento efectivo en la cesta',
+				offerNote: (buy: number, pay: number) => `La oferta ${buy}x${pay} se aplica a grupos completos; los artículos restantes se cobran a precio completo.`,
+				grossMargin: 'Margen bruto tras el descuento', belowCost: 'Con este precio, el artículo queda por debajo del coste unitario indicado.', notAllCosts: 'Esta estimación no incluye los costes que no hayas indicado.',
+				salePrice: 'Precio de venta rebajado', profitPerItem: 'Beneficio por unidad', markup: 'Margen sobre el coste unitario',
+				orderTotal: 'Total del pedido con descuento', orderBelowCost: 'El total del pedido es inferior al coste del producto indicado.', noExtraCosts: 'No incluye impuestos, envío, gastos generales ni comisiones de pago.',
+				unitCostEstimated: 'Coste estimado del producto', contributionBeforeCosts: 'Margen de contribución antes de otros costes', contributionMargin: 'Margen de contribución',
+				increaseRequired: 'El precio nuevo debe ser superior al anterior para calcular el descuento necesario para volver al precio anterior.',
+				recoveryDiscount: 'Descuento necesario sobre el precio nuevo', recoveryNote: 'Este porcentaje permite volver del precio nuevo al importe anterior.',
+				previousPrice: 'Precio anterior', newPrice: 'Precio nuevo', reduceBy: 'Importe que hay que reducir', priceAfter: 'Precio tras aplicar el descuento',
+				netBenefit: 'Beneficio neto estimado', rewardsNote: 'La devolución se estima sobre el importe tras aplicar el cupón; las condiciones reales pueden variar.',
+				couponSavings: 'Ahorro del cupón', cashback: 'Devolución estimada', points: 'Valor de los puntos', feesAndExtra: 'Comisiones y gasto adicional',
+				netPercent: 'Beneficio neto como porcentaje de la compra',
+			};
+		const form = calculator.querySelector<HTMLFormElement>('[data-tool-form]');
+		const fieldInputs = [...calculator.querySelectorAll<HTMLInputElement>('[data-field]')];
+		const currencySelect = calculator.querySelector<HTMLSelectElement>('[data-currency]');
+		const mainTitle = calculator.querySelector<HTMLElement>('[data-result-title]');
+		const mainValue = calculator.querySelector<HTMLElement>('[data-result-main]');
+		const message = calculator.querySelector<HTMLElement>('[data-result-message]');
+		const rows = calculator.querySelector<HTMLDListElement>('[data-result-rows]');
+		const status = calculator.querySelector<HTMLElement>('[data-calculation-status]');
+		let hasCalculated = false;
+		const get = (name: string): number => {
+			const input = fieldInputs.find((item) => item.dataset.field === name);
+			return input && input.value.trim() !== '' ? Number(input.value) : Number.NaN;
+		};
+		const currency = (): string => currencySelect?.value || 'USD';
+		const money = (amount: number): string => new Intl.NumberFormat(english ? 'en-US' : 'es-ES', {
+			style: 'currency', currency: currency(), minimumFractionDigits: 2, maximumFractionDigits: 2,
+		}).format(amount);
+		const percent = (amount: number): string => `${new Intl.NumberFormat(english ? 'en-US' : 'es-ES', { maximumFractionDigits: 2 }).format(amount)}%`;
+		const render = (title: string, value: string, note: string, details: Array<[string, string]>, error = ''): void => {
+			if (mainTitle) mainTitle.textContent = error ? ui.check : title;
+			if (mainValue) mainValue.textContent = error ? '—' : value;
+			if (message) message.textContent = error || note;
+			if (status) status.textContent = error ? ui.retry : ui.calculated;
+			hasCalculated = !error;
+			if (rows) {
+				rows.replaceChildren();
+				for (const [label, amount] of details) {
+					const line = document.createElement('div');
+					line.className = 'flex items-center justify-between gap-4 py-3';
+					const term = document.createElement('dt');
+					term.className = 'text-body';
+					term.textContent = label;
+					const result = document.createElement('dd');
+					result.className = 'text-right font-medium tabular-nums text-ink';
+					result.textContent = amount;
+					line.append(term, result);
+					rows.append(line);
+				}
+			}
+		};
+		const update = (): void => {
+			const invalid = fieldInputs.find((input) => {
+				const value = Number(input.value);
+				return input.value.trim() === '' || !Number.isFinite(value) || value < Number(input.min || 0) || (input.max !== '' && value > Number(input.max));
+			});
+			if (invalid) {
+				const defaultLabel = english ? 'This value' : 'Este valor';
+				render('', '', '', [], ui.invalid(invalid.labels?.[0]?.textContent?.trim() || defaultLabel));
+				return;
+			}
+			const n = get;
+			let title = '';
+			let value = '';
+			let note = '';
+			let details: Array<[string, string]> = [];
+			let error = '';
+
+			if (kind === 'percentage') {
+				const amount = n('amount'); const rate = n('rate'); const part = amount * rate / 100;
+				title = english ? `${percent(rate)} of ${money(amount)}` : `${percent(rate)} de ${money(amount)}`; value = money(part); note = english ? 'This is the amount represented by the percentage.' : 'Este es el importe correspondiente al porcentaje.';
+				details = [[ui.base, money(amount)], [ui.percentage, percent(rate)], [ui.remaining, money(amount - part)]];
+			} else if (kind === 'tax') {
+				const price = n('price'); const discount = n('discount'); const tax = n('tax'); const subtotal = price * (1 - discount / 100); const taxAmount = subtotal * tax / 100; const total = subtotal + taxAmount;
+				title = ui.estimatedTotal; value = money(total); note = ui.taxNote;
+				details = [[ui.subtotal, money(subtotal)], [ui.discountSavings, money(price - subtotal)], [ui.estimatedTax, money(taxAmount)], [ui.totalWithTax, money(total)]];
+			} else if (kind === 'double-discount' || kind === 'triple-discount') {
+				const price = n('price'); const rates = [n('first'), n('second'), ...(kind === 'triple-discount' ? [n('third')] : [])];
+				const finalPrice = rates.reduce((current, rate) => current * (1 - rate / 100), price); const saved = price - finalPrice; const effective = price === 0 ? 0 : saved / price * 100;
+				title = ui.finalPrice; value = money(finalPrice); note = `${ui.discountsApplied}: ${rates.map(percent).join(english ? ' then ' : ' y después ')}.`;
+				details = [[english ? 'Original price' : 'Precio original', money(price)], [ui.totalSavings, money(saved)], [ui.effectiveDiscount, percent(effective)]];
+			} else if (kind === 'unit-price') {
+				const priceA = n('priceA'); const quantityA = n('quantityA'); const priceB = n('priceB'); const quantityB = n('quantityB');
+				const unitA = priceA / quantityA; const unitB = priceB / quantityB; const better = unitA <= unitB ? ui.firstPackage : ui.secondPackage;
+				title = ui.lowerUnit; value = better; note = ui.unitCompareNote;
+				details = [[ui.unitFirst, `${money(unitA)} ${ui.perUnit}`], [ui.unitSecond, `${money(unitB)} ${ui.perUnit}`], [ui.unitDifference, money(Math.abs(unitA - unitB))]];
+			} else if (kind === 'multi-buy') {
+				const price = n('price'); const quantity = n('quantity'); const buy = n('buy'); const pay = n('pay');
+				if (!Number.isInteger(quantity) || !Number.isInteger(buy) || !Number.isInteger(pay) || buy < 1 || pay > buy) error = ui.wholeItems;
+				else {
+					const groups = Math.floor(quantity / buy); const leftover = quantity % buy; const total = (groups * pay + leftover) * price; const regular = quantity * price; const saved = regular - total;
+					title = ui.offerTotal; value = money(total); note = ui.offerNote(buy, pay);
+					details = [[ui.regularBasket, money(regular)], [ui.offerSavings, money(saved)], [ui.basketDiscount, percent(regular === 0 ? 0 : saved / regular * 100)]];
+				}
+			} else if (kind === 'profit-margin') {
+				const cost = n('cost'); const price = n('price'); const discount = n('discount'); const sale = price * (1 - discount / 100); const profit = sale - cost; const margin = sale > 0 ? profit / sale * 100 : 0; const markup = cost > 0 ? profit / cost * 100 : 0;
+				title = ui.grossMargin; value = percent(margin); note = profit < 0 ? ui.belowCost : ui.notAllCosts;
+				details = [[ui.salePrice, money(sale)], [ui.profitPerItem, money(profit)], [ui.markup, percent(markup)]];
+			} else if (kind === 'volume-discount') {
+				const price = n('price'); const quantity = n('quantity'); const cost = n('cost'); const discount = n('discount'); const unitSale = price * (1 - discount / 100); const revenue = unitSale * quantity; const totalCost = cost * quantity; const contribution = revenue - totalCost; const margin = revenue > 0 ? contribution / revenue * 100 : 0;
+				title = ui.orderTotal; value = money(revenue); note = contribution < 0 ? ui.orderBelowCost : ui.noExtraCosts;
+				details = [[english ? 'Discounted unit price' : 'Precio rebajado por unidad', money(unitSale)], [ui.unitCostEstimated, money(totalCost)], [ui.contributionBeforeCosts, money(contribution)], [ui.contributionMargin, percent(margin)]];
+			} else if (kind === 'price-recovery') {
+				const oldPrice = n('oldPrice'); const newPrice = n('newPrice');
+				if (newPrice <= oldPrice) error = ui.increaseRequired;
+				else {
+					const reduction = newPrice - oldPrice; const rate = reduction / newPrice * 100;
+					title = ui.recoveryDiscount; value = percent(rate); note = ui.recoveryNote;
+					details = [[ui.previousPrice, money(oldPrice)], [ui.newPrice, money(newPrice)], [ui.reduceBy, money(reduction)], [ui.priceAfter, money(newPrice * (1 - rate / 100))]];
+				}
+			} else if (kind === 'rewards') {
+				const subtotal = n('subtotal'); const coupon = n('coupon'); const cashback = n('cashback'); const points = n('points'); const fees = n('fees'); const extra = n('extraSpend'); const couponValue = subtotal * coupon / 100; const afterCoupon = subtotal - couponValue; const cashbackValue = afterCoupon * cashback / 100; const net = couponValue + cashbackValue + points - fees - extra;
+				title = ui.netBenefit; value = money(net); note = ui.rewardsNote;
+				details = [[ui.couponSavings, money(couponValue)], [ui.cashback, money(cashbackValue)], [ui.points, money(points)], [ui.feesAndExtra, money(fees + extra)], [ui.netPercent, percent(subtotal === 0 ? 0 : net / subtotal * 100)]];
+			}
+			render(title, value, note, details, error);
+		};
+
+		const markPending = (): void => {
+			if (status) status.textContent = hasCalculated
+				? ui.changed
+				: ui.pending;
+		};
+		form?.addEventListener('submit', (event) => {
+			event.preventDefault();
+			if (!form.reportValidity()) return;
+			update();
+		});
+		fieldInputs.forEach((input) => input.addEventListener('input', markPending));
+		currencySelect?.addEventListener('change', () => {
+			calculator.querySelectorAll<HTMLElement>('[data-money-code]').forEach((code) => { code.textContent = currency(); });
+			markPending();
+		});
+		calculator.querySelectorAll<HTMLElement>('[data-money-code]').forEach((code) => { code.textContent = currency(); });
+	}
+</script>

@@ -1,0 +1,15 @@
+---
+import ErrorPage from '../components/ErrorPage.astro';
+
+interface Props {
+	/** Astro provides the original rendering error. It is intentionally not displayed. */
+	error: unknown;
+}
+---
+
+<ErrorPage
+	code="500"
+	title="Se ha producido un error."
+	description="La Calculadora de descuentos ha encontrado un error inesperado del servidor. Vuelve a intentarlo dentro de un momento."
+	message="No se ha podido cargar esta página. Vuelve a intentarlo dentro de un momento o regresa a la calculadora."
+/>

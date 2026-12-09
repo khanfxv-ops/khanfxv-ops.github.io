@@ -1,0 +1,69 @@
+---
+import StaticPage from '../components/StaticPage.astro';
+---
+
+<StaticPage
+	title="Contacto"
+	description="Contacta con la Calculadora de descuentos para enviar preguntas, comentarios, sugerencias de accesibilidad o solicitudes de privacidad."
+	canonicalPath="/contact-us/"
+	intro="Envíanos una pregunta, informa de un problema con un cálculo o comparte tus comentarios sobre el sitio."
+>
+	<section>
+		<h2>Envíanos un mensaje</h2>
+		<p id="contact-form-note">Completa los campos. Se abrirá tu aplicación de correo con el mensaje preparado; revísalo y pulsa Enviar allí. Este sitio web no recibe ni almacena el contenido del formulario.</p>
+		<form id="contact-form" class="mt-6 space-y-5" aria-describedby="contact-form-note">
+			<div>
+				<label class="block text-sm font-medium text-ink" for="contact-name">Nombre</label>
+				<input class="mt-2 min-h-11 w-full rounded-md border border-hairline bg-white px-3 text-sm text-ink" id="contact-name" name="name" autocomplete="name" maxlength="120" required />
+			</div>
+			<div>
+				<label class="block text-sm font-medium text-ink" for="contact-email">Correo electrónico</label>
+				<input class="mt-2 min-h-11 w-full rounded-md border border-hairline bg-white px-3 text-sm text-ink" id="contact-email" name="email" type="email" autocomplete="email" maxlength="254" required />
+			</div>
+			<div>
+				<label class="block text-sm font-medium text-ink" for="contact-topic">¿Sobre qué trata tu mensaje?</label>
+				<select class="mt-2 min-h-11 w-full rounded-md border border-hairline bg-white px-3 text-sm text-ink" id="contact-topic" name="topic" required>
+					<option value="" selected disabled>Selecciona un tema</option>
+					<option>Pregunta sobre la calculadora</option>
+					<option>Informar de un problema</option>
+					<option>Comentario sobre accesibilidad</option>
+					<option>Solicitud de privacidad</option>
+					<option>Consulta sobre derechos de autor</option>
+					<option>Otro comentario</option>
+				</select>
+			</div>
+			<div>
+				<label class="block text-sm font-medium text-ink" for="contact-message">Mensaje</label>
+				<textarea class="mt-2 min-h-36 w-full rounded-md border border-hairline bg-white px-3 py-2.5 text-sm leading-6 text-ink" id="contact-message" name="message" rows="6" maxlength="3000" required></textarea>
+				<p class="mt-1.5 text-xs text-mute">No incluyas contraseñas, números de tarjetas de pago ni otros datos confidenciales.</p>
+			</div>
+			<button class="inline-flex min-h-11 items-center justify-center rounded-md bg-ink px-5 text-sm font-medium text-white transition hover:bg-body" type="submit">Preparar correo</button>
+		</form>
+	</section>
+
+	<section>
+		<h2>Escríbenos directamente</h2>
+		<p>Si no tienes configurada una aplicación de correo, escribe a <a href="mailto:help@calculadoradedescuentos.com">help@calculadoradedescuentos.com</a>. Si el problema es con un cálculo, incluye los datos y los pasos que dieron lugar al resultado, además del navegador o dispositivo que usas, si lo sabes.</p>
+	</section>
+
+	<section>
+		<h2>Solicitudes de privacidad y derechos de autor</h2>
+		<p>Para obtener información sobre los mensajes y el almacenamiento del navegador, consulta la <a href="/privacy-policy/">Política de privacidad</a> y la <a href="/cookie-policy/">Política de cookies</a>. Para informar de un problema relacionado con derechos, consulta la <a href="/copyright-policy/">Política de derechos de autor</a>.</p>
+	</section>
+
+	<script>
+		const contactForm = document.querySelector<HTMLFormElement>('#contact-form');
+		contactForm?.addEventListener('submit', (event) => {
+			event.preventDefault();
+			if (!contactForm.reportValidity()) return;
+			const values = new FormData(contactForm);
+			const name = String(values.get('name') ?? '').trim();
+			const email = String(values.get('email') ?? '').trim();
+			const topic = String(values.get('topic') ?? '').trim();
+			const message = String(values.get('message') ?? '').trim();
+			const subject = encodeURIComponent('Mensaje desde el sitio: ' + topic);
+			const body = encodeURIComponent('Nombre: ' + name + '\nCorreo para responder: ' + email + '\nTema: ' + topic + '\n\n' + message);
+			window.location.href = 'mailto:help@calculadoradedescuentos.com?subject=' + subject + '&body=' + body;
+		});
+	</script>
+</StaticPage>

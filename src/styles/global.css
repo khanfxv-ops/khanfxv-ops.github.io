@@ -1,0 +1,109 @@
+@import "tailwindcss";
+
+@theme {
+	--font-sans: Geist, Inter, Arial, sans-serif;
+	--font-mono: "Geist Mono", "SFMono-Regular", Menlo, monospace;
+
+	--color-ink: #171717;
+	--color-body: #4d4d4d;
+	--color-mute: #8f8f8f;
+	--color-faint: #a1a1a1;
+	--color-hairline: #ebebeb;
+	--color-hairline-soft: #f2f2f2;
+	--color-canvas: #ffffff;
+	--color-elevated: #ffffff;
+	--color-link: #0070f3;
+	--color-link-deep: #0761d1;
+	--color-link-soft: #d3e5ff;
+	--color-warning: #ab570a;
+	--shadow-whisper: 0 1px 1px rgb(0 0 0 / 4%);
+}
+
+html.dark {
+	color-scheme: dark;
+	--color-ink: #f3f3f3;
+	--color-body: #c7c7c7;
+	--color-mute: #a0a0a0;
+	--color-faint: #858585;
+	--color-hairline: #343434;
+	--color-hairline-soft: #252525;
+	--color-canvas: #111111;
+	--color-elevated: #191919;
+	--color-link: #8bbcff;
+	--color-link-deep: #a7cbff;
+	--color-link-soft: #203a5d;
+	--color-warning: #f4bd72;
+	--shadow-whisper: 0 1px 1px rgb(0 0 0 / 24%);
+}
+
+html.dark .bg-white {
+	background-color: var(--color-elevated);
+}
+
+html.dark .bg-ink {
+	background-color: #303030;
+}
+
+html.dark .bg-body {
+	background-color: #3a3a3a;
+}
+
+html.dark .hover\:bg-body:hover {
+	background-color: #3a3a3a;
+}
+
+html.dark .aria-pressed\:bg-white[aria-pressed="true"] {
+	background-color: var(--color-elevated);
+}
+
+@layer base {
+	html {
+		scroll-behavior: smooth;
+		scroll-padding-top: 2rem;
+	}
+
+	body {
+		min-width: 320px;
+		background: var(--color-canvas);
+		color: var(--color-ink);
+		font-family: var(--font-sans);
+		-webkit-font-smoothing: antialiased;
+		-moz-osx-font-smoothing: grayscale;
+	}
+
+	::selection {
+		background: var(--color-link-soft);
+	}
+
+	:focus-visible {
+		outline: 2px solid var(--color-link);
+		outline-offset: 3px;
+	}
+}
+
+@layer components {
+	.hero-mesh {
+		background:
+			radial-gradient(ellipse at 20% 32%, rgb(80 227 194 / 24%), transparent 32%),
+			radial-gradient(ellipse at 38% 24%, rgb(0 124 240 / 18%), transparent 33%),
+			radial-gradient(ellipse at 58% 38%, rgb(121 40 202 / 14%), transparent 31%),
+			radial-gradient(ellipse at 76% 20%, rgb(255 0 128 / 12%), transparent 32%),
+			radial-gradient(ellipse at 90% 38%, rgb(249 203 40 / 14%), transparent 30%);
+		filter: blur(30px);
+		mask-image: linear-gradient(to bottom, #000 0%, transparent 86%);
+	}
+
+}
+
+@media (prefers-reduced-motion: reduce) {
+	html {
+		scroll-behavior: auto;
+	}
+	*,
+	*::before,
+	*::after {
+		animation-duration: 0.01ms !important;
+		animation-iteration-count: 1 !important;
+		transition-duration: 0.01ms !important;
+	}
+}

@@ -1,0 +1,179 @@
+---
+interface Props {
+	gaMeasurementId?: string;
+}
+
+const { gaMeasurementId = '' } = Astro.props;
+const lang = Astro.url.pathname === '/en' || Astro.url.pathname.startsWith('/en/') ? 'en' : 'es';
+const copy = lang === 'en'
+	? {
+		title: 'Your privacy preferences',
+		intro: 'Essential storage remembers your theme choice. If you allow it, Google Analytics can measure site usage when configured. The calculator works if you reject analytics. See the',
+		policy: 'Cookie policy',
+		configure: 'Settings',
+		choose: 'Choose which storage to allow',
+		required: 'Essential storage',
+		requiredInfo: 'Remembers your light or dark theme and saves this choice. Always active.',
+		analytics: 'Analytics (Google Analytics)',
+		analyticsInfo: 'Measures visits and site usage. The tag does not load before you consent.',
+		save: 'Save preferences',
+		reject: 'Essential only',
+		accept: 'Allow analytics',
+	}
+	: {
+		title: 'Tus preferencias de privacidad',
+		intro: 'El almacenamiento esencial recuerda el tema que elegiste. Si lo permites, Google Analytics podrá medir el uso del sitio cuando esté configurado. La calculadora funciona aunque rechaces la analítica. Consulta la',
+		policy: 'Política de cookies',
+		configure: 'Configurar',
+		choose: 'Elige qué almacenamiento permites',
+		required: 'Almacenamiento esencial',
+		requiredInfo: 'Recuerda el tema claro u oscuro y guarda esta elección. Siempre está activo.',
+		analytics: 'Analítica (Google Analytics)',
+		analyticsInfo: 'Permite medir visitas y uso del sitio. La etiqueta no se carga antes de aceptar.',
+		save: 'Guardar preferencias',
+		reject: 'Solo necesarias',
+		accept: 'Permitir analítica',
+	};
+const cookiePolicyUrl = lang === 'en' ? '/en/cookie-policy/' : '/cookie-policy/';
+---
+
+<section
+	id="cookie-consent"
+	data-cookie-consent
+	data-ga-id={gaMeasurementId}
+	hidden
+	class="fixed inset-x-0 bottom-0 z-50 px-3 pb-3 sm:px-6 sm:pb-6"
+>
+	<div class="mx-auto max-w-4xl rounded-xl border border-hairline bg-elevated p-4 text-ink shadow-2xl sm:p-6" role="dialog" aria-labelledby="cookie-consent-title" aria-describedby="cookie-consent-description">
+		<div class="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
+			<div class="max-w-2xl">
+				<h2 id="cookie-consent-title" class="text-lg font-semibold tracking-tight">{copy.title}</h2>
+				<p id="cookie-consent-description" class="mt-2 text-sm leading-6 text-body">
+					{copy.intro} <a class="font-medium text-link underline underline-offset-2" href={cookiePolicyUrl}>{copy.policy}</a>.
+				</p>
+			</div>
+			<button type="button" data-cookie-configure class="min-h-10 shrink-0 rounded-md border border-hairline px-3 text-sm font-medium text-ink transition hover:bg-hairline-soft focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-link">{copy.configure}</button>
+		</div>
+
+		<div data-cookie-settings hidden class="mt-4 rounded-lg border border-hairline bg-canvas p-4">
+			<p class="text-sm font-semibold text-ink">{copy.choose}</p>
+			<label class="mt-3 flex items-start gap-3 text-sm leading-6 text-body">
+				<input type="checkbox" checked disabled class="mt-1 size-4 accent-link" />
+				<span><span class="font-medium text-ink">{copy.required}</span><br />{copy.requiredInfo}</span>
+			</label>
+			<label class="mt-3 flex items-start gap-3 text-sm leading-6 text-body">
+				<input type="checkbox" data-cookie-analytics class="mt-1 size-4 accent-link" />
+				<span><span class="font-medium text-ink">{copy.analytics}</span><br />{copy.analyticsInfo}</span>
+			</label>
+			<button type="button" data-cookie-save class="mt-4 min-h-10 rounded-md bg-ink px-4 text-sm font-medium text-white transition hover:opacity-90 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-link">{copy.save}</button>
+		</div>
+
+		<div class="mt-4 flex flex-col gap-2 sm:flex-row sm:justify-end">
+			<button type="button" data-cookie-reject class="min-h-11 rounded-md border border-hairline px-4 text-sm font-medium text-ink transition hover:bg-hairline-soft focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-link">{copy.reject}</button>
+			<button type="button" data-cookie-accept class="min-h-11 rounded-md bg-link px-4 text-sm font-semibold text-white transition hover:bg-link-deep focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-link">{copy.accept}</button>
+		</div>
+	</div>
+</section>
+
+<script>
+	interface AnalyticsWindow extends Window {
+		dataLayer?: unknown[][];
+		gtag?: (...args: unknown[]) => void;
+	}
+
+	interface ConsentChoice {
+		analytics: boolean;
+	}
+
+	const banner = document.querySelector<HTMLElement>('[data-cookie-consent]');
+	const analyticsToggle = banner?.querySelector<HTMLInputElement>('[data-cookie-analytics]');
+	const settings = banner?.querySelector<HTMLElement>('[data-cookie-settings]');
+	const measurementId = banner?.dataset.gaId ?? '';
+	const consentKey = 'discount-calculator-consent-v1';
+	const tagWindow = window as AnalyticsWindow;
+	let analyticsLoaded = false;
+
+	const readChoice = (): ConsentChoice | null => {
+		try {
+			const saved = localStorage.getItem(consentKey);
+			if (!saved) return null;
+			const parsed: unknown = JSON.parse(saved);
+			if (typeof parsed === 'object' && parsed !== null && 'analytics' in parsed && typeof parsed.analytics === 'boolean') {
+				return { analytics: parsed.analytics };
+			}
+		} catch {
+			return null;
+		}
+		return null;
+	};
+
+	const updateGoogleConsent = (analytics: boolean): void => {
+		tagWindow.gtag?.('consent', 'update', {
+			analytics_storage: analytics ? 'granted' : 'denied',
+			ad_storage: 'denied',
+			ad_user_data: 'denied',
+			ad_personalization: 'denied',
+		});
+	};
+
+	const loadAnalytics = (): void => {
+		if (!/^G-[A-Z0-9]+$/.test(measurementId) || analyticsLoaded) return;
+		analyticsLoaded = true;
+		tagWindow.dataLayer = tagWindow.dataLayer ?? [];
+		tagWindow.gtag = (...args: unknown[]): void => { tagWindow.dataLayer?.push(args); };
+		tagWindow.gtag('consent', 'default', {
+			analytics_storage: 'denied',
+			ad_storage: 'denied',
+			ad_user_data: 'denied',
+			ad_personalization: 'denied',
+			wait_for_update: 500,
+		});
+		updateGoogleConsent(true);
+		tagWindow.gtag('js', new Date());
+		tagWindow.gtag('config', measurementId);
+
+		const tag = document.createElement('script');
+		tag.async = true;
+		tag.src = `https://www.googletagmanager.com/gtag/js?id=${encodeURIComponent(measurementId)}`;
+		tag.dataset.cookieGoogleAnalytics = 'true';
+		document.head.append(tag);
+	};
+
+	const applyChoice = (analytics: boolean): void => {
+		try {
+			localStorage.setItem(consentKey, JSON.stringify({ analytics } satisfies ConsentChoice));
+		} catch {
+			// La elección se aplica en esta visita aunque el navegador bloquee el almacenamiento.
+		}
+		if (analytics) loadAnalytics();
+		else updateGoogleConsent(false);
+		if (banner) banner.hidden = true;
+	};
+
+	const savedChoice = readChoice();
+	if (savedChoice) {
+		if (analyticsToggle) analyticsToggle.checked = savedChoice.analytics;
+		if (banner) banner.hidden = true;
+		if (savedChoice.analytics) loadAnalytics();
+	} else if (banner) {
+		banner.hidden = false;
+	}
+
+	banner?.querySelector<HTMLButtonElement>('[data-cookie-accept]')?.addEventListener('click', () => applyChoice(true));
+	banner?.querySelector<HTMLButtonElement>('[data-cookie-reject]')?.addEventListener('click', () => applyChoice(false));
+	banner?.querySelector<HTMLButtonElement>('[data-cookie-save]')?.addEventListener('click', () => applyChoice(analyticsToggle?.checked ?? false));
+	banner?.querySelector<HTMLButtonElement>('[data-cookie-configure]')?.addEventListener('click', () => {
+		if (settings) settings.hidden = false;
+		analyticsToggle?.focus();
+	});
+
+	for (const button of document.querySelectorAll<HTMLButtonElement>('[data-cookie-preferences-open]')) {
+		button.addEventListener('click', () => {
+			if (!banner) return;
+			if (analyticsToggle) analyticsToggle.checked = readChoice()?.analytics ?? false;
+			if (settings) settings.hidden = false;
+			banner.hidden = false;
+			analyticsToggle?.focus();
+		});
+	}
+</script>

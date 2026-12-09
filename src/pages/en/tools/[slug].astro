@@ -1,0 +1,12 @@
+---
+import ToolPage from '../../../components/ToolPage.astro';
+import { toolsEn } from '../../../data/tools.en';
+
+export function getStaticPaths() {
+	return toolsEn.map((tool) => ({ params: { slug: tool.slug }, props: { tool } }));
+}
+
+const { tool } = Astro.props;
+---
+
+<ToolPage tool={tool} lang="en" />

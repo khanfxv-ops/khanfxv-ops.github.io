@@ -1,0 +1,98 @@
+import type { ToolDefinition } from './tools';
+
+export const toolsEn: ToolDefinition[] = [
+	{
+		slug: 'percentage-calculator', kind: 'percentage', category: 'Everyday math',
+		title: 'Percentage Discount Calculator', seoTitle: 'Percentage Calculator for Prices and Savings',
+		description: 'Calculate a percentage of any price, compare savings, and find common percentage amounts with this free online calculator.',
+		intro: 'Find a percentage of a price in one step. Enter an amount and a rate to see the result, such as 15% of $80 or a 7.5% fee on an order.',
+		formula: 'Percentage amount = base amount × percentage ÷ 100',
+		example: 'To find 15% of $80: $80 × 15 ÷ 100 = $12.',
+		guide: 'How to Calculate a Percentage Discount Between Two Prices', guideUrl: '/en/blog/percentage-discount-between-two-prices/',
+	},
+	{
+		slug: 'vat-sales-tax-calculator', kind: 'tax', category: 'Checkout total',
+		title: 'Discount and Sales Tax Calculator', seoTitle: 'Discount Calculator with Tax: Estimate Your Checkout Total',
+		description: 'Estimate a purchase total after a discount and tax. Enter the price and rates to see the discounted subtotal, estimated tax, and total.',
+		intro: 'Estimate tax on a discounted price. The calculator applies the rate you enter to the subtotal after the discount and shows each amount separately.',
+		formula: 'Estimated total = price × (1 − discount ÷ 100) × (1 + tax rate ÷ 100)',
+		example: 'A $120 item with a 25% discount costs $90 before tax. At an entered 8% tax rate, the estimated total is $97.20.',
+		guide: 'Discount First or Tax First? How Checkout Prices Are Calculated', guideUrl: '/en/blog/discount-first-or-tax-first-vat-sales-tax/',
+	},
+	{
+		slug: 'double-discount-calculator', kind: 'double-discount', category: 'Stacked discounts',
+		title: 'Double Discount Calculator', seoTitle: 'Double Discount Calculator: Apply Two Discounts',
+		description: 'Apply two discounts in sequence and calculate the final price, total savings, and effective discount without adding the rates together.',
+		intro: 'Check the price of a sale combined with a coupon or another discount. Each percentage applies to the remaining price after the previous discount.',
+		formula: 'Final price = original price × (1 − first rate ÷ 100) × (1 − second rate ÷ 100)',
+		example: 'A $100 item with successive 20% and 10% discounts costs $72, for an effective discount of 28%.',
+		guide: 'Why a 20% + 10% Discount Is Not 30% Off', guideUrl: '/en/blog/why-20-plus-10-is-not-30-percent-off/',
+	},
+	{
+		slug: 'triple-discount-calculator', kind: 'triple-discount', category: 'Stacked discounts',
+		title: 'Triple Discount Calculator', seoTitle: 'Triple Discount Calculator: Combine Three Offers',
+		description: 'Calculate three successive discounts on an item and see the final price, total savings, and combined effective discount.',
+		intro: 'Use this calculator for three reductions, such as a sale, member discount, and coupon. Enter each percentage in the order the offer applies.',
+		formula: 'Final price = original price × (1 − d₁ ÷ 100) × (1 − d₂ ÷ 100) × (1 − d₃ ÷ 100)',
+		example: 'A $100 item with successive discounts of 20%, 10%, and 5% costs $68.40, saving $31.60.',
+		guide: 'Why a 20% + 10% Discount Is Not 30% Off', guideUrl: '/en/blog/why-20-plus-10-is-not-30-percent-off/',
+	},
+	{
+		slug: 'unit-price-comparator', kind: 'unit-price', category: 'Compare products',
+		title: 'Unit Price Calculator', seoTitle: 'Unit Price Calculator: Compare Package Sizes',
+		description: 'Compare the unit cost of two products with different prices or package sizes and find which one costs less per unit.',
+		intro: 'Compare different package sizes by their unit price. Enter both prices and quantities using the same measurement, such as grams or milliliters.',
+		formula: 'Unit price = package price ÷ package quantity',
+		example: 'A 500 g package for $4.50 costs $0.009 per gram; a 1,000 g package for $7.99 costs about $0.008 per gram.',
+		guide: '3-for-2 vs. 50% Off the Second Item', guideUrl: '/en/blog/3-for-2-vs-50-percent-off-second-item/',
+	},
+	{
+		slug: 'multibuy-offer-calculator', kind: 'multi-buy', category: 'Compare offers',
+		title: 'Multibuy Offer Calculator', seoTitle: '3-for-2 and Multibuy Offer Calculator',
+		description: 'Calculate the cost and effective savings of 3-for-2, buy-one-get-one, and other quantity-based offers.',
+		intro: 'Compare a quantity promotion with the regular price. Enter the unit price, the number of items in your basket, and how many you need to buy and pay for.',
+		formula: 'Offer total = complete groups × paid items × unit price + leftover items × unit price',
+		example: 'At $6 each, a 3-for-2 offer costs $12 for three items instead of $18, saving $6.',
+		guide: '3-for-2 vs. 50% Off the Second Item', guideUrl: '/en/blog/3-for-2-vs-50-percent-off-second-item/',
+	},
+	{
+		slug: 'profit-margin-calculator', kind: 'profit-margin', category: 'For businesses',
+		title: 'Profit Margin and Discount Calculator', seoTitle: 'Profit Margin Calculator After a Discount',
+		description: 'Calculate the sale price, profit per item, gross margin, and markup before and after applying a discount.',
+		intro: 'See how a sale changes profit per item, gross margin, and markup. Enter unit cost, regular selling price, and the proposed discount.',
+		formula: 'Gross margin = (selling price − unit cost) ÷ selling price × 100',
+		example: 'A $100 price and $60 variable unit cost produce a 40% margin. A 20% discount lowers the margin to 25%.',
+		guide: 'How to Offer Discounts Without Losing Your Profit Margin', guideUrl: '/en/blog/offer-discounts-without-losing-profit-margin/',
+	},
+	{
+		slug: 'volume-discount-calculator', kind: 'volume-discount', category: 'For businesses',
+		title: 'Wholesale and Volume Discount Calculator', seoTitle: 'Wholesale and Volume Discount Calculator',
+		description: 'Estimate the discounted unit price, order total, product cost, and contribution margin for a bulk order.',
+		intro: 'Calculate a large order using the unit price, quantity, cost, and discount. Review the estimated total and contribution margin before offering a price tier.',
+		formula: 'Order contribution = quantity × (discounted unit price − unit cost)',
+		example: 'At $20 per unit with a 10% volume discount, 50 units cost $900 before tax or shipping.',
+		guide: 'How to Calculate Wholesale and Volume Discounts', guideUrl: '/en/blog/wholesale-volume-discounts/',
+	},
+	{
+		slug: 'price-increase-recovery-calculator', kind: 'price-recovery', category: 'Price changes',
+		title: 'Price Increase Recovery Calculator', seoTitle: 'Discount Needed to Reverse a Price Increase',
+		description: 'Find the discount required on a new, higher price to return to the amount charged before a price increase.',
+		intro: 'Find how much to reduce a price after an increase to return to its former amount. The recovery percentage uses the new price as its base.',
+		formula: 'Recovery discount = (new price − old price) ÷ new price × 100',
+		example: 'If a price rises from $100 to $120, a 16.67% discount on $120 returns it to $100.',
+		guide: 'How Much Discount Offsets a Price Increase?', guideUrl: '/en/blog/discount-to-offset-price-increase/',
+	},
+	{
+		slug: 'cashback-rewards-calculator', kind: 'rewards', category: 'Compare rewards',
+		title: 'Cashback and Rewards Calculator', seoTitle: 'Cashback and Rewards Value Calculator',
+		description: 'Estimate coupon savings, cashback, and redeemable points after fees and extra spending, so you can compare the net benefit.',
+		intro: 'Combine a coupon, a cashback rate, and the value of redeemable points. Then subtract fees or extra spending required to qualify.',
+		formula: 'Net benefit = coupon savings + cashback + points value − fees − required extra spending',
+		example: 'A 10% coupon and 2% cashback on a $100 purchase yield $11.80 before fees and other conditions.',
+		guide: 'How to Calculate the Real Value of Points, Coupons, and Cashback', guideUrl: '/en/blog/loyalty-points-coupons-cashback-real-discount/',
+	},
+];
+
+export function getToolEn(slug: string): ToolDefinition | undefined {
+	return toolsEn.find((tool) => tool.slug === slug);
+}

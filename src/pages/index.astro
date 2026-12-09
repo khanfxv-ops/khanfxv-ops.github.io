@@ -1,11 +1,293 @@
 ---
-import Welcome from '../components/Welcome.astro';
+import DiscountCalculator from '../components/DiscountCalculator.astro';
+import SiteHeader from '../components/SiteHeader.astro';
+import SiteFooter from '../components/SiteFooter.astro';
+import { tools } from '../data/tools';
 import Layout from '../layouts/Layout.astro';
 
-// Welcome to Astro! Wondering what to do next? Check out the Astro documentation at https://docs.astro.build
-// Don't want to use any of this? Delete everything in this file, the `assets`, `components`, and `layouts` directories, and start fresh.
+const featuredPosts = [
+	{ title: 'Por qué un 20 % + 10 % no equivale a un 30 % de descuento', slug: 'why-20-plus-10-is-not-30-percent-off', category: 'Cálculo de descuentos', description: 'Descubre cómo cambian los precios al aplicar descuentos sucesivos y calcula el ahorro combinado.' },
+	{ title: 'Cómo encontrar el precio original antes del descuento', slug: 'find-original-price-before-discount', category: 'Compras inteligentes', description: 'Calcula el precio original y aprende a comprobar la evolución de una oferta.' },
+	{ title: 'Fórmulas de descuento en Excel y Google Sheets', slug: 'discount-formula-excel-google-sheets', category: 'Hojas de cálculo', description: 'Copia fórmulas listas para calcular precios rebajados, ahorros y descuentos acumulados.' },
+	{ title: '¿Descuento o impuesto primero? IVA e impuestos en caja', slug: 'discount-first-or-tax-first-vat-sales-tax', category: 'Impuestos y compras', description: 'Entiende cómo se combinan los descuentos y los impuestos al pagar.' },
+	{ title: '3x2 frente a un 50 % en el segundo artículo', slug: '3-for-2-vs-50-percent-off-second-item', category: 'Compras inteligentes', description: 'Compara ofertas por cantidad según el tamaño de la cesta y el precio por unidad.' },
+	{ title: 'Cómo calcular descuentos mentalmente en 5 segundos', slug: 'calculate-discounts-mentally', category: 'Compras inteligentes', description: 'Usa atajos sencillos para estimar un precio rebajado mientras compras.' },
+];
+
+const faqs = [
+	{
+		question: '¿Cómo se calcula un descuento sobre un precio?',
+		answer: 'Multiplica el precio original por el porcentaje de descuento dividido entre 100 para obtener el ahorro. Después, réstalo del precio original. Precio final = precio original × (1 − porcentaje de descuento ÷ 100). Por ejemplo, un 15 % de descuento sobre 80 $ ahorra 12 $, así que el precio final es 68 $.',
+	},
+	{
+		question: '¿Cómo se resta un 20 % a un precio?',
+		answer: 'Multiplica el precio por 0,20 para calcular el ahorro del 20 % y réstalo. También puedes multiplicar el precio directamente por 0,80. Por ejemplo, un 20 % de descuento sobre 50 $ ahorra 10 $ y deja el precio en 40 $, antes de impuestos.',
+	},
+	{
+		question: '¿Cómo se calcula el precio original antes del descuento?',
+		answer: 'Divide el precio rebajado entre uno menos el porcentaje de descuento expresado como decimal. Precio original = precio final ÷ (1 − descuento ÷ 100). Por ejemplo, si un artículo cuesta 72 $ tras un descuento del 20 %, su precio original era 90 $. El descuento debe ser inferior al 100 % para obtener un precio original finito.',
+	},
+	{
+		question: '¿Cómo se calcula un descuento doble del 20 % + 10 %?',
+		answer: 'Aplica cada descuento por separado, sin sumar los porcentajes. Sobre 100 $, el 20 % de descuento deja 80 $; al restar después el 10 % de 80 $, quedan 72 $. El ahorro total es 28 $, es decir, un descuento efectivo del 28 %, no del 30 %.',
+	},
+	{
+		question: '¿Cómo se calcula el porcentaje de descuento entre dos precios?',
+		answer: 'Resta el precio rebajado al precio original, divide la diferencia entre el precio original y multiplícala por 100. Porcentaje de descuento = (precio original − precio final) ÷ precio original × 100. Si un precio baja de 120 $ a 90 $, el descuento es del 25 %. El precio original debe ser mayor que cero y el precio final no puede superarlo.',
+	},
+	{
+		question: '¿Cómo se calcula un descuento más el IVA o impuesto sobre ventas?',
+		answer: 'Primero resta el descuento del precio original. Después, aplica el IVA o el impuesto sobre ventas al subtotal rebajado cuando la normativa local grave ese importe. Total estimado = subtotal rebajado × (1 + tipo impositivo ÷ 100). Introduce el tipo que corresponda: las reglas varían según el lugar y el cálculo no incluye envío ni otros cargos.',
+	},
+	{
+		question: '¿Cuál es la fórmula para calcular un descuento en Excel?',
+		answer: 'Si A2 contiene el precio original y B2 contiene el descuento como número entero, por ejemplo 20, usa =A2*(1-B2/100) para calcular el precio final. Para obtener el ahorro, usa =A2*B2/100. Si B2 está expresado como porcentaje en la hoja, por ejemplo 20 %, usa =A2*(1-B2) para calcular el precio final.',
+	},
+	{
+		question: '¿Cuánto es 100 con un 30 % de descuento?',
+		answer: 'El 30 % de 100 es 30. Ahorras 30 y el precio rebajado queda en 70, antes de impuestos.',
+	},
+	{
+		question: '¿Cómo se calcula una oferta 3x2?',
+		answer: 'Si los tres artículos tienen el mismo precio, en una oferta de 3x2 pagas dos y ahorras el precio de uno. El descuento efectivo sobre los tres artículos es un tercio, aproximadamente el 33,33 %. Si tienen precios distintos, el ahorro depende del artículo que descuente la tienda; revisa las condiciones y compara el total de la cesta.',
+	},
+	{
+		question: '¿Cómo se calcula mentalmente un descuento del 15 %?',
+		answer: 'Calcula el 10 % desplazando la coma un lugar a la izquierda. El 5 % es la mitad del 10 %. Suma ambos importes y réstalos del precio. Si el precio es 80 $, el 10 % son 8 $ y el 5 % son 4 $: el descuento del 15 % ahorra 12 $ y deja 68 $, antes de impuestos.',
+	},
+];
+
+const faqStructuredData = {
+	'@context': 'https://schema.org',
+	'@type': 'FAQPage',
+	mainEntity: faqs.map(({ question, answer }) => ({
+		'@type': 'Question',
+		name: question,
+		acceptedAnswer: {
+			'@type': 'Answer',
+			text: answer,
+		},
+	})),
+};
+
+const applicationStructuredData = {
+	'@context': 'https://schema.org',
+	'@type': 'WebApplication',
+	name: 'Calculadora de descuentos',
+	url: 'https://calculadoradedescuentos.com/',
+	description: 'Calcula precios de oferta, ahorros, precios originales, descuentos sucesivos e impuestos estimados.',
+	applicationCategory: 'UtilitiesApplication',
+	operatingSystem: 'Any',
+	inLanguage: 'es',
+	isAccessibleForFree: true,
+	featureList: [
+		'Calcular precios de oferta y ahorros',
+		'Encontrar precios originales y porcentajes de descuento',
+		'Calcular descuentos dobles y triples sucesivos',
+		'Estimar impuestos sobre un precio rebajado',
+	],
+};
 ---
 
-<Layout>
-	<Welcome />
+	<Layout title="Calculadora de descuentos: precio final, ahorro e impuestos" description="Calcula precios de oferta, ahorros, precios originales, descuentos acumulados e impuestos con esta calculadora de descuentos online gratuita." schema={applicationStructuredData}>
+	<SiteHeader />
+	<main id="top">
+		<DiscountCalculator />
+
+		<section id="how-it-works" class="border-y border-hairline bg-white">
+			<div class="mx-auto max-w-6xl px-4 py-16 sm:px-6 sm:py-20 lg:px-8">
+				<div class="max-w-2xl">
+					<h2 class="text-3xl font-semibold leading-tight tracking-[-0.05em] text-ink sm:text-4xl">Conoce el precio final y el ahorro real</h2>
+					<p class="mt-4 text-base leading-7 text-body">El porcentaje es solo una parte de la oferta. Consulta el precio final y el ahorro, o calcula el precio original si solo conoces el precio rebajado.</p>
+				</div>
+
+				<div class="mt-9 grid gap-4 md:grid-cols-3">
+					<article class="rounded-lg border border-hairline bg-elevated p-5 sm:p-6">
+						<span class="text-xs font-medium text-mute">Cálculo del precio</span>
+						<h3 class="mt-4 text-lg font-semibold tracking-[-0.035em] text-ink">Calcula cuánto pagarás</h3>
+						<p class="mt-2 text-sm leading-6 text-body">Introduce un precio, añade descuentos sucesivos o impuestos y consulta el total estimado de compra.</p>
+					</article>
+					<article class="rounded-lg border border-hairline bg-elevated p-5 sm:p-6">
+						<span class="text-xs font-medium text-mute">Cálculo inverso</span>
+						<h3 class="mt-4 text-lg font-semibold tracking-[-0.035em] text-ink">Recupera el precio original</h3>
+						<p class="mt-2 text-sm leading-6 text-body">¿Conoces el precio rebajado y el descuento? Calcula el precio habitual en un paso.</p>
+					</article>
+					<article class="rounded-lg border border-hairline bg-elevated p-5 sm:p-6">
+						<span class="text-xs font-medium text-mute">Ahorro</span>
+						<h3 class="mt-4 text-lg font-semibold tracking-[-0.035em] text-ink">Consulta cuánto ahorras</h3>
+						<p class="mt-2 text-sm leading-6 text-body">Compara el precio original y el rebajado, y copia el resumen del cálculo.</p>
+					</article>
+				</div>
+			</div>
+		</section>
+
+		<section id="tools" class="border-b border-hairline bg-canvas">
+			<div class="mx-auto max-w-6xl px-4 py-14 sm:px-6 sm:py-18 lg:px-8">
+				<div class="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
+					<div class="max-w-2xl">
+						<h2 class="text-3xl font-semibold leading-tight tracking-[-0.05em] text-ink sm:text-4xl">Herramientas para compras y decisiones de precios</h2>
+						<p class="mt-3 text-base leading-7 text-body">Compara precios por unidad, estima el total de compra, revisa una promoción o calcula cómo afecta un descuento a tu margen.</p>
+					</div>
+					<a class="inline-flex min-h-10 shrink-0 items-center text-sm font-medium text-link-deep hover:text-ink" href="/tools/">Ver todas las calculadoras <span class="ml-2" aria-hidden="true">&rarr;</span></a>
+				</div>
+				<div class="mt-7 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+					{tools.map((tool) => (
+						<a href={`/tools/${tool.slug}/`} class="group flex min-h-32 flex-col rounded-lg border border-hairline bg-white p-4 transition hover:border-mute sm:p-5">
+							<span class="text-xs font-medium text-mute">{tool.category}</span>
+							<span class="mt-2 text-base font-semibold tracking-[-0.025em] text-ink group-hover:text-link-deep">{tool.title}</span>
+							<span class="mt-1 text-sm leading-5 text-body">{tool.intro}</span>
+						</a>
+					))}
+				</div>
+			</div>
+		</section>
+
+		<section id="calculator-guide" class="border-y border-hairline bg-white">
+			<article class="mx-auto max-w-3xl px-4 py-16 sm:px-6 sm:py-20">
+				<h2 class="text-3xl font-semibold leading-tight tracking-[-0.05em] text-ink sm:text-4xl">Calcula el precio que realmente pagarás</h2>
+				<p class="mt-5 text-sm leading-7 text-body sm:text-base">
+							Un cartel de oferta indica un porcentaje, pero no siempre deja claro cuánto pagarás al final. Esta calculadora de descuentos convierte la rebaja en un desglose sencillo: introduce el precio habitual y el descuento para ver el precio final y el ahorro. También puedes calcular el precio original a partir del precio rebajado o comparar dos precios para obtener el porcentaje de descuento. Si la compra tiene varias rebajas, introduce cada porcentaje en el orden en que se aplica. Añade el tipo impositivo para estimar el total con impuestos. Los resultados aparecen al pulsar «Calcular», se muestran en la moneda elegida y el cálculo permanece en tu navegador. Prueba la <a class="font-medium text-link-deep underline decoration-link-soft underline-offset-4 hover:text-ink" href="/tools/percentage-calculator/">calculadora de porcentajes</a> para hallar una proporción o la <a class="font-medium text-link-deep underline decoration-link-soft underline-offset-4 hover:text-ink" href="/tools/double-discount-calculator/">calculadora de doble descuento</a> para aplicar dos ofertas sucesivas.
+				</p>
+
+				<div class="mt-9 space-y-8">
+					<section>
+						<h3 class="text-xl font-semibold tracking-[-0.035em] text-ink">Cómo usar esta calculadora de descuentos online</h3>
+						<p class="mt-3 text-sm leading-7 text-body sm:text-base">
+							Elige el cálculo que necesitas: precio rebajado, precio original o porcentaje de descuento. Para obtener el precio final, introduce el precio original y el descuento anunciado. Para recuperar el precio original, indica el precio de oferta y el porcentaje aplicado. Si quieres calcular el porcentaje entre dos precios, introduce el precio original y el final. El resultado muestra el importe correspondiente, el descuento y el ahorro total. Puedes cambiar la moneda mostrada, pero eso no convierte divisas. No necesitas crear una cuenta ni enviar los precios a un servidor: introduce los datos y pulsa «Calcular».
+						</p>
+					</section>
+
+					<section>
+						<h3 class="text-xl font-semibold tracking-[-0.035em] text-ink">Calculadora de descuentos porcentuales: precio y ahorro</h3>
+						<p class="mt-3 text-sm leading-7 text-body sm:text-base">
+							Un descuento porcentual representa una parte del precio original. Multiplica el precio por el porcentaje dividido entre 100 para calcular el ahorro y réstalo del importe inicial para obtener el precio final. Por ejemplo, un 25 % de descuento sobre 120 $ ahorra 30 $ y deja un precio de 90 $. Para hacer el cálculo inverso, divide el precio rebajado entre uno menos el descuento expresado como decimal; por eso 90 $ después de una rebaja del 25 % corresponden a un precio original de 120 $. Si conoces ambos precios, divide la diferencia entre el precio original y multiplícala por 100. Las <a class="font-medium text-link-deep underline decoration-link-soft underline-offset-4 hover:text-ink" href="https://support.microsoft.com/en-us/excel/calculate-percentages" target="_blank" rel="noopener noreferrer">fórmulas de porcentaje en Excel de Microsoft</a> utilizan la misma relación entre el valor inicial y el cambio.
+						</p>
+					</section>
+
+					<section>
+						<h3 class="text-xl font-semibold tracking-[-0.035em] text-ink">Calculadora de descuentos con IVA e impuestos</h3>
+						<p class="mt-3 text-sm leading-7 text-body sm:text-base">
+							La <a class="font-medium text-link-deep underline decoration-link-soft underline-offset-4 hover:text-ink" href="/tools/vat-sales-tax-calculator/">calculadora de descuentos con impuestos</a> añade una estimación opcional al precio rebajado. Introduce el tipo aplicable y la herramienta lo calcula sobre el subtotal con descuento; verás el importe del impuesto y el total estimado. Por ejemplo, un artículo de 120 $ con un 25 % de descuento cuesta 90 $ antes de impuestos. Con un tipo del 8 %, se añaden 7,20 $ y el total estimado es 97,20 $. El tratamiento fiscal varía según el lugar y el producto, y algunos precios ya incluyen impuestos: utiliza el tipo y la base imponible que correspondan a tu compra. La Comisión Europea publica los <a class="font-medium text-link-deep underline decoration-link-soft underline-offset-4 hover:text-ink" href="https://taxation-customs.ec.europa.eu/taxation/vat/vat-directive/vat-rates_en" target="_blank" rel="noopener noreferrer">tipos de IVA de los países de la Unión Europea</a>; para otras regiones, consulta a la autoridad fiscal local. La estimación no incluye envío, comisiones ni otros productos de la cesta.
+						</p>
+					</section>
+
+					<section>
+						<h3 class="text-xl font-semibold tracking-[-0.035em] text-ink">Calculadora de doble descuento: aplica las rebajas en orden</h3>
+						<p class="mt-3 text-sm leading-7 text-body sm:text-base">
+							Un <a class="font-medium text-link-deep underline decoration-link-soft underline-offset-4 hover:text-ink" href="/tools/double-discount-calculator/">doble descuento</a> suele aplicarse de forma sucesiva, no sumando los porcentajes. Si un artículo de 100 $ tiene un 20 % de descuento y después otro 10 %, la primera rebaja lo deja en 80 $. El segundo 10 % se calcula sobre 80 $, así que el precio final es 72 $. El descuento combinado es de 28 $, equivalente al 28 %, no al 30 %. Introduce ambos porcentajes para ver el precio final y el ahorro total. Es útil cuando un cupón se aplica después de una rebaja o cuando se añade un descuento para miembros. Consulta la guía sobre <a class="font-medium text-link-deep underline decoration-link-soft underline-offset-4 hover:text-ink" href="/blog/why-20-plus-10-is-not-30-percent-off/">por qué un 20 % + 10 % no equivale al 30 %</a> para ver más ejemplos.
+						</p>
+					</section>
+
+					<section>
+						<h3 class="text-xl font-semibold tracking-[-0.035em] text-ink">Calculadora de triple descuento: calcula tres ofertas correctamente</h3>
+						<p class="mt-3 text-sm leading-7 text-body sm:text-base">
+							La <a class="font-medium text-link-deep underline decoration-link-soft underline-offset-4 hover:text-ink" href="/tools/triple-discount-calculator/">calculadora de triple descuento</a> aplica el mismo método a tres porcentajes. Imagina un producto de 100 $ con rebajas sucesivas del 20 %, el 10 % y el 5 %. El precio pasa de 100 $ a 80 $, luego a 72 $ y finalmente a 68,40 $. El ahorro total es de 31,60 $, equivalente a un descuento efectivo del 31,6 %. Sumarlos para obtener un 35 % exageraría el ahorro, porque cada rebaja posterior se calcula sobre un importe menor. Introduce los porcentajes en el orden indicado por la tienda para ver el efecto combinado.
+						</p>
+					</section>
+
+					<section>
+						<h3 class="text-xl font-semibold tracking-[-0.035em] text-ink">Calculadora de descuentos para tus compras diarias</h3>
+						<p class="mt-3 text-sm leading-7 text-body sm:text-base">
+							Usa esta calculadora para revisar descuentos en ropa, electrónica, alimentos, suscripciones o cualquier producto rebajado. Puedes introducir precios con decimales y elegir entre varias monedas habituales. Compara el coste final, no solo el reclamo del porcentaje: una rebaja menor sobre un precio original más bajo puede ser la mejor oferta. Para comparar envases, el <a class="font-medium text-link-deep underline decoration-link-soft underline-offset-4 hover:text-ink" href="/tools/unit-price-comparator/">comparador de precios por unidad</a> permite normalizar distintas cantidades. La guía del NIST sobre <a class="font-medium text-link-deep underline decoration-link-soft underline-offset-4 hover:text-ink" href="https://nvlpubs.nist.gov/nistpubs/SpecialPublications/1181e2025/NIST.SP.1181e2025.html" target="_blank" rel="noopener noreferrer">precios por unidad</a> explica por qué conviene comparar productos con la misma medida. Para revisar un recibo, introduce el precio original y el pagado para estimar el descuento efectivo.
+						</p>
+					</section>
+
+					<section>
+						<h3 class="text-xl font-semibold tracking-[-0.035em] text-ink">Calculadora de rebajas para revisar ofertas rápidamente</h3>
+						<p class="mt-3 text-sm leading-7 text-body sm:text-base">
+							Una calculadora de descuentos es más útil cuando permite comparar los datos con claridad. Aquí puedes ver juntos el precio original, el final, el porcentaje aplicado y el ahorro. Los botones rápidos sirven para descuentos frecuentes y puedes copiar el resultado. Si solo conoces dos de estos tres datos —precio original, precio final y porcentaje—, elige el cálculo correspondiente e introduce los dos valores. La herramienta obtiene el dato que falta para que compares la oferta antes de pagar. Para una rebaja seguida de un cupón, utiliza la <a class="font-medium text-link-deep underline decoration-link-soft underline-offset-4 hover:text-ink" href="/tools/double-discount-calculator/">calculadora de doble descuento</a>.
+						</p>
+					</section>
+
+					<section>
+						<h3 class="text-xl font-semibold tracking-[-0.035em] text-ink">Interpreta el resultado antes de comprar</h3>
+						<p class="mt-3 text-sm leading-7 text-body sm:text-base">
+							El precio final es el subtotal del artículo después de aplicar los descuentos. El ahorro total es la diferencia respecto al precio original; si introduces varias rebajas, el porcentaje efectivo refleja todos los pasos. Si añades impuestos, aparecen por separado para distinguir la rebaja del importe fiscal. Comprueba si la tienda aplica los cupones antes o después de los impuestos, si excluye productos rebajados y si el precio de etiqueta ya los incluye. Estas condiciones pueden cambiar el total de caja. Para comparar ofertas correctamente, usa la misma moneda e introduce cada descuento en el orden indicado.
+						</p>
+					</section>
+				</div>
+			</article>
+		</section>
+
+		<section id="formulas" class="mx-auto max-w-6xl px-4 py-16 sm:px-6 sm:py-20 lg:px-8">
+			<div class="grid gap-10 lg:grid-cols-[0.8fr_1.2fr] lg:gap-16">
+				<div>
+					<h2 class="text-3xl font-semibold leading-tight tracking-[-0.05em] text-ink sm:text-4xl">Fórmulas de descuento que puedes comprobar</h2>
+					<p class="mt-4 text-base leading-7 text-body">La calculadora aplica fórmulas sencillas que también puedes usar para revisar cualquier oferta.</p>
+				</div>
+				<div class="space-y-3">
+					<article class="rounded-lg border border-hairline bg-white p-5 sm:p-6">
+						<h3 class="text-base font-semibold text-ink">Precio final a partir del precio original y el descuento</h3>
+						<p class="mt-3 rounded-md bg-hairline-soft px-3 py-3 font-mono text-sm text-body">Precio final = precio original × (1 − descuento ÷ 100)</p>
+						<p class="mt-3 text-sm leading-6 text-body">Ejemplo: 120 $ con un 25 % de descuento → 120 $ × (1 − 0,25) = <strong class="font-semibold text-ink">90 $</strong>.</p>
+					</article>
+					<article class="rounded-lg border border-hairline bg-white p-5 sm:p-6">
+						<h3 class="text-base font-semibold text-ink">Precio original a partir del precio final y el descuento</h3>
+						<p class="mt-3 rounded-md bg-hairline-soft px-3 py-3 font-mono text-sm text-body">Precio original = precio final ÷ (1 − descuento ÷ 100)</p>
+						<p class="mt-3 text-sm leading-6 text-body">Ejemplo: 90 $ después de un 25 % de descuento → 90 $ ÷ 0,75 = <strong class="font-semibold text-ink">120 $</strong>.</p>
+					</article>
+					<article class="rounded-lg border border-hairline bg-white p-5 sm:p-6">
+						<h3 class="text-base font-semibold text-ink">Descuento a partir del precio original y el final</h3>
+						<p class="mt-3 rounded-md bg-hairline-soft px-3 py-3 font-mono text-sm text-body">Descuento = (original − final) ÷ original × 100</p>
+						<p class="mt-3 text-sm leading-6 text-body">Ejemplo: (120 $ − 90 $) ÷ 120 $ × 100 = <strong class="font-semibold text-ink">25 % de descuento</strong>.</p>
+					</article>
+					<article class="rounded-lg border border-hairline bg-white p-5 sm:p-6">
+						<h3 class="text-base font-semibold text-ink">Dos descuentos aplicados sucesivamente</h3>
+						<p class="mt-3 rounded-md bg-hairline-soft px-3 py-3 font-mono text-sm text-body">Precio final = precio original × (1 − primer descuento ÷ 100) × (1 − segundo descuento ÷ 100)</p>
+						<p class="mt-3 text-sm leading-6 text-body">Ejemplo: 100 $ con un 20 % y después un 10 % de descuento queda en <strong class="font-semibold text-ink">72 $</strong>, un descuento total del 28 %.</p>
+					</article>
+					<article class="rounded-lg border border-hairline bg-white p-5 sm:p-6">
+						<h3 class="text-base font-semibold text-ink">Total estimado después del descuento y los impuestos</h3>
+						<p class="mt-3 rounded-md bg-hairline-soft px-3 py-3 font-mono text-sm text-body">Total = precio final × (1 + tipo impositivo ÷ 100)</p>
+						<p class="mt-3 text-sm leading-6 text-body">Ejemplo: un subtotal rebajado de 90 $ con un impuesto del 8 % da un total estimado de <strong class="font-semibold text-ink">97,20 $</strong>.</p>
+					</article>
+				</div>
+			</div>
+		</section>
+
+		<section id="guides" class="border-y border-hairline bg-canvas">
+			<div class="mx-auto max-w-6xl px-4 py-14 sm:px-6 sm:py-18 lg:px-8">
+				<div class="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
+					<div class="max-w-2xl">
+						<h2 class="text-3xl font-semibold leading-tight tracking-[-0.05em] text-ink sm:text-4xl">Guías de descuentos y precios</h2>
+						<p class="mt-3 text-base leading-7 text-body">Ejemplos detallados sobre descuentos, totales de compra, fórmulas y comparación de ofertas.</p>
+					</div>
+					<a class="inline-flex min-h-10 shrink-0 items-center text-sm font-medium text-link-deep hover:text-ink" href="/blog/">Ver las 15 guías <span class="ml-2" aria-hidden="true">&rarr;</span></a>
+				</div>
+				<div class="mt-7 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+					{featuredPosts.map((post) => (
+						<article class="flex h-full flex-col rounded-lg border border-hairline bg-white p-5 transition hover:border-mute sm:p-6">
+							<p class="text-xs font-medium text-mute">{post.category}</p>
+							<h3 class="mt-3 text-lg font-semibold leading-snug tracking-[-0.035em] text-ink"><a class="hover:text-link-deep" href={`/blog/${post.slug}/`}>{post.title}</a></h3>
+							<p class="mt-2 flex-1 text-sm leading-6 text-body">{post.description}</p>
+							<a class="mt-4 inline-flex min-h-10 items-center gap-2 text-sm font-medium text-link-deep hover:text-ink" href={`/blog/${post.slug}/`}>Leer la guía <span aria-hidden="true">&rarr;</span></a>
+						</article>
+					))}
+				</div>
+			</div>
+		</section>
+
+		<section id="faq" class="border-y border-hairline bg-white">
+			<div class="mx-auto max-w-6xl px-4 py-16 sm:px-6 sm:py-20 lg:px-8">
+				<div class="mx-auto max-w-2xl text-center">
+					<h2 class="text-3xl font-semibold tracking-[-0.05em] text-ink sm:text-4xl">Preguntas frecuentes sobre descuentos</h2>
+				</div>
+
+				<div class="mx-auto mt-9 max-w-3xl divide-y divide-hairline border-y border-hairline">
+					{faqs.map(({ question, answer }, index) => (
+						<details class="group py-5" open={index === 0}>
+							<summary class="flex min-h-11 cursor-pointer list-none items-center justify-between gap-4 text-left text-base font-medium text-ink marker:hidden focus-visible:rounded-sm">
+								<span>{question}</span>
+								<span class="text-xl font-normal text-mute transition group-open:rotate-45" aria-hidden="true">+</span>
+							</summary>
+							<p class="mt-3 max-w-2xl text-sm leading-6 text-body">{answer}</p>
+						</details>
+					))}
+				</div>
+			</div>
+		</section>
+		<script type="application/ld+json" set:html={JSON.stringify(faqStructuredData)}></script>
+	</main>
+
+	<SiteFooter />
 </Layout>
